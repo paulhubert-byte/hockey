@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hockey">
+<title>Suivi hockey</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23143c6e'/%3E%3Cstop offset='1' stop-color='%23071834'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='38' fill='url(%23b)'/%3E%3Cellipse cx='90' cy='156' rx='82' ry='16' fill='%23ffffff' opacity='.12'/%3E%3Cpath d='M88.7 122.7 133 27.8l10 4.4-39.7 97.1z M100 114l-40 7-3 18 45-7z' fill='%23fff'/%3E%3Cellipse cx='57' cy='145' rx='31' ry='9' fill='%23961224'/%3E%3Cellipse cx='57' cy='137' rx='31' ry='10' fill='%23e63946'/%3E%3Cellipse cx='42' cy='133.5' rx='9' ry='3' fill='%23ffffff' opacity='.6'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ice:#EAF1F6; --surface:#FFFFFF; --ink:#13202B; --muted:#5B6B78; --line:#D3DEE6;
+  --goal:#C8102E; --blue:#1F4E9C; --win:#1E7A46; --loss:#B4232F; --hl:#FCEFF1; --hl-mtl:#EAF0FA;
+  --display:"Saira Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Source Sans 3",-apple-system,"Segoe UI",system-ui,sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ice:#0D1822; --surface:#16242F; --ink:#E7EEF3; --muted:#93A4B1; --line:#25394A;
+    --goal:#EF4058; --blue:#6E9BE6; --win:#4CC283; --loss:#F06A74; --hl:#3A1B22; --hl-mtl:#1B2944;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ice:#0D1822; --surface:#16242F; --ink:#E7EEF3; --muted:#93A4B1; --line:#25394A;
+  --goal:#EF4058; --blue:#6E9BE6; --win:#4CC283; --loss:#F06A74; --hl:#3A1B22; --hl-mtl:#1B2944;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--ice);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45;-webkit-font-smoothing:antialiased;padding-bottom:88px}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 24px}
+h1{font-family:var(--display);font-weight:800;font-size:2.4rem;line-height:1;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-family:var(--display);font-weight:700;font-size:1.45rem;margin:0 0 10px}
+.sub{color:var(--muted);font-size:.95rem;margin:0 0 18px}
+.view[hidden]{display:none}
+.grid{display:grid;gap:16px}
+@media (min-width:820px){.grid{grid-template-columns:1fr 1fr}.span2{grid-column:1/-1}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+
+/* Rink card: the signature element */
+.rink{position:relative;overflow:hidden;background:var(--surface);border:2px solid var(--line);border-radius:28px;padding:22px 18px 18px}
+.rink::before{content:"";position:absolute;inset:0 auto 0 50%;width:6px;transform:translateX(-50%);background:var(--goal);opacity:.85}
+.rink::after{content:"";position:absolute;left:50%;top:50%;width:150px;height:150px;transform:translate(-50%,-50%);border:3px solid var(--blue);border-radius:50%;opacity:.25}
+.rink .bl{position:absolute;top:0;bottom:0;width:5px;background:var(--blue);opacity:.35}
+.rink .bl.l{left:24%}.rink .bl.r{right:24%}
+.rink > *:not(.bl){position:relative;z-index:1}
+.rink-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.92rem;color:var(--muted)}
+.teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:18px 0 14px;text-align:center}
+.team{font-family:var(--display);font-weight:700;font-size:1.55rem;line-height:1.05;background:var(--surface);padding:6px 4px;border-radius:10px}
+.team small{display:block;font-family:var(--body);font-weight:600;font-size:.78rem;color:var(--muted);margin-top:2px}
+.vs{font-family:var(--display);font-weight:800;font-size:1.1rem;color:var(--goal);background:var(--surface);border-radius:50%;width:42px;height:42px;display:grid;place-items:center;border:2px solid var(--goal)}
+.when{text-align:center;background:var(--surface);border-radius:10px;padding:4px 0 8px}
+.when strong{display:block;font-family:var(--display);font-size:1.25rem;font-weight:700}
+.countdown{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.95rem}
+.watch{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:999px;font-weight:700;text-decoration:none;font-size:.98rem}
+.btn.primary{background:var(--goal);color:#fff}
+.btn.secondary{background:var(--surface);color:var(--blue);border:2px solid var(--blue)}
+.btn:focus-visible,.tab:focus-visible,.seg button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* Results */
+.games{list-style:none;margin:0;padding:0}
+.games li{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.games li:last-child{border-bottom:0}
+.badge{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-family:var(--display);font-weight:800;color:#fff;font-size:1rem}
+.badge.w{background:var(--win)}.badge.l{background:var(--loss)}
+.g-match{font-weight:600;line-height:1.2}
+.g-meta{display:block;font-weight:400;font-size:.85rem;color:var(--muted)}
+.score{font-family:var(--display);font-weight:800;font-size:1.35rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* Tables */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.95rem}
+th{font-weight:600;color:var(--muted);text-align:right;padding:6px 6px;border-bottom:2px solid var(--line);font-size:.82rem}
+th:nth-child(2),td:nth-child(2){text-align:left}
+td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right}
+td:first-child{color:var(--muted);width:28px}
+td.pts{font-weight:700}
+tr.me td{background:var(--hl);font-weight:700}
+tr.me-mtl td{background:var(--hl-mtl);font-weight:700}
+tr.cut td{border-bottom:2px dashed var(--goal)}
+.legend{font-size:.82rem;color:var(--muted);margin:8px 0 0}
+
+/* Cup path */
+.path{list-style:none;padding:0;margin:0}
+.path li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.path li:last-child{border-bottom:0}
+.path li.now{font-weight:700;color:var(--goal)}
+.path span:last-child{color:var(--muted);text-align:right}
+.path li.now span:last-child{color:var(--goal)}
+.note{font-size:.9rem;color:var(--muted);margin:10px 0 0}
+.path li.up{align-items:center}
+.btn.mini{min-height:36px;padding:6px 14px;font-size:.88rem;background:var(--ink);color:var(--surface);flex:none}
+
+/* Segmented control for LNH */
+.seg{display:flex;gap:6px;overflow-x:auto;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:16px;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1 0 auto;min-height:40px;border:0;background:transparent;color:var(--muted);font:600 .95rem var(--body);padding:8px 14px;border-radius:9px;cursor:pointer}
+.seg button[aria-selected="true"]{background:var(--blue);color:#fff}
+
+/* Bottom tab bar */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;gap:4px;background:var(--surface);border-top:1px solid var(--line);padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px))}
+.tab{flex:0 1 200px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;justify-content:center;border:0;background:transparent;color:var(--muted);font:600 .8rem var(--body);cursor:pointer;border-radius:10px}
+.tab svg{width:26px;height:26px}
+.tab[aria-selected="true"]{color:var(--goal)}
+#v-lnh .tab-accent{color:var(--blue)}
+.stamp{font-size:.82rem;color:var(--muted);text-align:center;margin:20px 0 0}
+.update{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:8px}
+.update .note{text-align:center;margin:0}
+#ask-msg{user-select:all;-webkit-user-select:all}
+@media (prefers-reduced-motion:no-preference){.view{animation:in .18s ease-out}@keyframes in{from{opacity:.4}to{opacity:1}}}
+</style>
+</head>
+<body>
+<main>
+  <!-- ROUEN -->
+  <section class="view" id="v-rouen" aria-labelledby="t-rouen">
+    <h1 id="t-rouen">Dragons de Rouen</h1>
+    <p class="sub">Synerglace Ligue Magnus et Coupe de France</p>
+    <div class="grid">
+      <div class="span2" id="rouen-next"></div>
+      <div class="panel">
+        <h2>Derniers matchs</h2>
+        <ul class="games" id="rouen-games"></ul>
+        <p class="note">Reprise de la Ligue Magnus vendredi 18 décembre : Rouen – Briançon à 20h00, Île Lacroix. Rouen est qualifié en demi-finale de Coupe de France grâce à sa victoire 7-0 chez les Français Volants.</p>
+      </div>
+      <div class="panel">
+        <h2>Classement Ligue Magnus</h2>
+        <div class="tbl-wrap"><table id="magnus-table"></table></div>
+        <p class="legend">Les 8 premiers sont qualifiés pour les playoffs (ligne rouge pointillée).</p>
+      </div>
+      <div class="panel span2">
+        <h2>Coupe de France</h2>
+        <p style="margin:0 0 10px">Rouen est tenant du titre : victoire 6-1 contre Grenoble en finale, le 1<sup>er</sup> février 2026. Les clubs de Ligue Magnus entrent en lice en seizièmes.</p>
+        <ul class="path">
+          <li><span>Seizième : Dunkerque (D1) – Rouen</span><span>Gagné 4-1</span></li>
+          <li><span>Huitième : Cholet – Rouen</span><span>Gagné 3-2</span></li>
+          <li><span>Quart : Français Volants – Rouen</span><span>Gagné 7-0</span></li>
+          <li class="now"><span>Demi-finales</span><span>5 janv.</span></li>
+          <li><span>Demi-finales</span><span>5 janv.</span></li>
+          <li><span>Finale</span><span>24 janv. 2027</span></li>
+        </ul>
+        <p class="note">Les matchs de Coupe de France sont diffusés sur HockeyFrance.TV.</p>
+        <div class="watch" style="justify-content:flex-start"><a class="btn secondary" href="https://www.hockeyfrance.tv" target="_blank" rel="noopener">Ouvrir HockeyFrance.TV</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LNH -->
+  <section class="view" id="v-lnh" aria-labelledby="t-lnh" hidden>
+    <h1 id="t-lnh">Coupe Stanley</h1>
+    <p class="sub">Saison régulière LNH 2026-2027</p>
+    <div class="seg" role="tablist" aria-label="Pages LNH" id="seg"></div>
+    <div id="lnh-body"></div>
+  </section>
+
+  <div class="update">
+    <p class="stamp">Données au 17 décembre 2026, 17h34 · Heure de Paris</p>
+    <a class="btn primary" id="ask-update" href="https://claude.ai/new" target="_blank" rel="noopener">Demander une mise à jour</a>
+    <p class="note" id="ask-msg" aria-live="polite">Copie la demande et ouvre Claude.</p>
+  </div>
+</main>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button class="tab" role="tab" aria-selected="true" data-view="v-rouen">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l7-7"/><path d="M11 13l6-9 3 2-6 9"/><circle cx="17" cy="19" r="2.5"/></svg>
+    Rouen
+  </button>
+  <button class="tab" role="tab" aria-selected="false" data-view="v-lnh">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M12 13v4"/><path d="M8 21h8"/><path d="M9 17h6v4H9z"/></svg>
+    Canadiens / LNH
+  </button>
+</nav>
+
+<script>
+const DATA = {
+  rouen: {
+    next: { comp:"Ligue Magnus · reprise", home:"Rouen", homeSub:"Dragons", away:"Briançon", awaySub:"Diables Rouges",
+      iso:"2026-12-18T20:00:00+01:00", place:"Patinoire Nathalie-Péchalat (Île Lacroix), Rouen",
+      watch:[{label:"Regarder sur Magnus.TV", url:"https://www.magnus.tv", primary:true}] },
+    games: [
+      {d:"15 déc.", comp:"Coupe de France", m:"Français Volants – Rouen", s:"0-7", r:"w"},
+      {d:"6 déc.", comp:"Magnus", m:"Anglet – Rouen", s:"1-4", r:"w"},
+      {d:"4 déc.", comp:"Magnus", m:"Grenoble – Rouen", s:"4-5 tab", r:"w"},
+      {d:"1er déc.", comp:"Magnus", m:"Rouen – Marseille", s:"5-1", r:"w"},
+      {d:"29 nov.", comp:"Magnus", m:"Gap – Rouen", s:"3-7", r:"w"},
+    ],
+    table: [
+      ["Rouen",23,53,90,44],["Grenoble",21,52,95,42],["Angers",23,38,70,61],["Marseille",22,36,66,66],
+      ["Bordeaux",21,35,76,69],["Chamonix",22,34,67,82],["Nice",21,31,61,63],["Cergy-Pontoise",21,26,64,72],
+      ["Amiens",21,25,56,78],["Gap",21,24,53,71],["Briançon",21,22,41,57],["Anglet",21,11,51,85]
+    ]
+  },
+  mtl: {
+    next: { comp:"LNH", home:"Sabres", homeSub:"Buffalo", away:"Montréal", awaySub:"Canadiens",
+      iso:"2026-12-19T01:30:00+01:00", place:"KeyBank Center, Buffalo",
+      watch:[{label:"Regarder sur DAZN", url:"https://www.dazn.com/fr-FR/home", primary:true}] },
+    games: [
+      {d:"15 déc.", m:"Oilers – Canadiens", s:"1-4", r:"w"},
+      {d:"12 déc.", m:"Blue Jackets – Canadiens", s:"2-5", r:"w"},
+      {d:"11 déc.", m:"Canadiens – Ducks", s:"3-4 prol.", r:"l"},
+      {d:"9 déc.", m:"Canadiens – Golden Knights", s:"3-5", r:"l"},
+      {d:"7 déc.", m:"Canadiens – Sénateurs", s:"1-2", r:"l"},
+    ],
+    upcoming: [
+      ["20 déc. 1h00","Wild – Canadiens"],["23 déc. 1h00","Blue Jackets – Canadiens"],["27 déc. 1h00","Canadiens – Maple Leafs"],["28 déc. 1h00","Canadiens – Stars"]
+    ]
+  },
+  // [équipe, V, D, %]
+  divisions: {
+    "Atlantique":[["Ottawa",22,9,.681],["Floride",20,10,.643],["Tampa Bay",18,11,.606],["Montréal",17,12,.571],["Boston",19,13,.591],["Détroit",16,13,.544],["Buffalo",12,17,.429],["Toronto",11,17,.409]],
+    "Métropolitaine":[["Caroline",26,4,.833],["NY Rangers",25,9,.735],["New Jersey",18,15,.543],["Pittsburgh",15,12,.544],["Philadelphie",18,13,.581],["NY Islanders",13,17,.444],["Washington",14,18,.441],["Columbus",14,17,.453]],
+    "Centrale":[["Minnesota",23,7,.722],["Dallas",21,9,.676],["Colorado",20,10,.656],["Winnipeg",19,13,.583],["St. Louis",17,10,.603],["Nashville",17,14,.542],["Utah",17,14,.543],["Chicago",12,20,.382]],
+    "Pacifique":[["Edmonton",24,8,.722],["Los Angeles",19,8,.657],["Vancouver",17,16,.514],["Vegas",17,18,.487],["Calgary",15,13,.531],["Seattle",14,18,.443],["Anaheim",13,16,.452],["San Jose",7,28,.216]]
+  }
+};
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function rinkCard(n){
+  const dt = new Date(n.iso);
+  const day = dt.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",timeZone:"Europe/Paris"});
+  const hr = dt.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Paris"});
+  return `<div class="rink" aria-label="Prochain match">
+    <span class="bl l" aria-hidden="true"></span><span class="bl r" aria-hidden="true"></span>
+    <div class="rink-head"><span>Prochain match</span><span>${esc(n.comp)}</span></div>
+    <div class="teams">
+      <div class="team">${esc(n.home)}<small>${esc(n.homeSub)} · domicile</small></div>
+      <div class="vs" aria-hidden="true">VS</div>
+      <div class="team">${esc(n.away)}<small>${esc(n.awaySub)}</small></div>
+    </div>
+    <div class="when"><strong>${day.charAt(0).toUpperCase()+day.slice(1)} à ${hr}</strong>
+      <span class="countdown" data-iso="${n.iso}"></span><br><span class="countdown">${esc(n.place)}</span></div>
+    <div class="watch">${n.watch.map(w=>`<a class="btn ${w.primary?'primary':'secondary'}" href="${w.url}" target="_blank" rel="noopener">${esc(w.label)}</a>`).join("")}</div>
+  </div>`;
+}
+function gamesList(list){
+  return list.map(g=>`<li><span class="badge ${g.r}" aria-label="${g.r==='w'?'Victoire':'Défaite'}">${g.r==='w'?'V':'D'}</span>
+    <span class="g-match">${esc(g.m)}<span class="g-meta">${esc(g.d)}${g.comp?' · '+esc(g.comp):''}</span></span>
+    <span class="score">${esc(g.s)}</span></li>`).join("");
+}
+function tick(){
+  document.querySelectorAll(".countdown[data-iso]").forEach(el=>{
+    const ms = new Date(el.dataset.iso) - Date.now();
+    if(ms <= 0){ el.textContent = ms > -3*3600e3 ? "Match en cours ou terminé" : "Match joué, mise à jour à demander"; return; }
+    const d=Math.floor(ms/864e5), h=Math.floor(ms%864e5/36e5), m=Math.floor(ms%36e5/6e4);
+    el.textContent = "Dans " + (d?d+" j ":"") + h+" h "+String(m).padStart(2,"0")+" min";
+  });
+}
+
+// Rouen view
+$("#rouen-next").innerHTML = rinkCard(DATA.rouen.next);
+$("#rouen-games").innerHTML = gamesList(DATA.rouen.games);
+$("#magnus-table").innerHTML = `<thead><tr><th>#</th><th>Équipe</th><th>MJ</th><th>Pts</th><th>BP-BC</th></tr></thead><tbody>${
+  DATA.rouen.table.map((t,i)=>`<tr class="${t[0]==='Rouen'?'me':''} ${i===7?'cut':''}"><td>${i+1}</td><td>${t[0]}</td><td>${t[1]}</td><td class="pts">${t[2]}</td><td>${t[3]}-${t[4]}</td></tr>`).join("")
+}</tbody>`;
+
+// LNH view
+const pages = ["Canadiens","Métropolitaine","Centrale","Pacifique"];
+function divTable(name){
+  const rows = DATA.divisions[name];
+  return `<div class="tbl-wrap"><table><thead><tr><th>#</th><th>Équipe</th><th>V</th><th>D</th><th>%</th></tr></thead><tbody>${
+    rows.map((t,i)=>`<tr class="${t[0]==='Montréal'?'me-mtl':''}"><td>${i+1}</td><td>${t[0]}</td><td>${t[1]}</td><td>${t[2]}</td><td>${t[3].toFixed(3).replace(/^0/,'')}</td></tr>`).join("")
+  }</tbody></table></div><p class="legend">Ordre officiel de la division. Le % tient compte des défaites en prolongation, non comptées dans la colonne D.</p>`;
+}
+function renderLnh(p){
+  document.querySelectorAll("#seg button").forEach(b=>b.setAttribute("aria-selected", b.dataset.p===p));
+  if(p==="Canadiens"){
+    $("#lnh-body").innerHTML = `<div class="grid">
+      <div class="span2">${rinkCard(DATA.mtl.next)}</div>
+      <div class="panel"><h2>Derniers matchs</h2><ul class="games">${gamesList(DATA.mtl.games)}</ul></div>
+      <div class="panel"><h2>Division Atlantique</h2>${divTable("Atlantique")}</div>
+      <div class="panel span2"><h2>À venir</h2><ul class="path">${DATA.mtl.upcoming.map(u=>`<li class="up"><span>${esc(u[1])}<span class="g-meta">${esc(u[0])}</span></span><a class="btn mini" href="https://www.dazn.com/fr-FR/home" target="_blank" rel="noopener">DAZN</a></li>`).join("")}</ul>
+      <p class="note">Tous les matchs des Canadiens sont à voir sur DAZN avec ton abonnement.</p></div>
+    </div>`;
+  } else {
+    $("#lnh-body").innerHTML = `<div class="panel"><h2>Division ${p}</h2>${divTable(p)}</div>`;
+  }
+  tick();
+}
+$("#seg").innerHTML = pages.map(p=>`<button role="tab" data-p="${p}" aria-selected="false">${p}</button>`).join("");
+$("#seg").addEventListener("click",e=>{const b=e.target.closest("button"); if(b) renderLnh(b.dataset.p);});
+renderLnh("Canadiens");
+
+// Bottom tabs
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected", x===t));
+  document.querySelectorAll(".view").forEach(v=>v.hidden = v.id!==t.dataset.view);
+  window.scrollTo(0,0);
+  try{ localStorage.setItem("hockey-tab", t.dataset.view); }catch(e){}
+}));
+try{ const saved = localStorage.getItem("hockey-tab"); if(saved){ const t=document.querySelector(`.tab[data-view="${saved}"]`); if(t) t.click(); } }catch(e){}
+
+const ASK = "Mets à jour l'appli hockey : https://claude.ai/artifact/D1bjbpKgn4di9R8g6RDmLN";
+$("#ask-update").addEventListener("click", ()=>{
+  const msg = $("#ask-msg");
+  try{
+    navigator.clipboard.writeText(ASK).then(
+      ()=>{ msg.textContent = "Phrase copiée : colle-la dans Claude et envoie."; },
+      ()=>{ msg.textContent = "Copie impossible. Écris dans Claude : " + ASK; }
+    );
+  }catch(e){ msg.textContent = "Copie impossible. Écris dans Claude : " + ASK; }
+});
+
+tick(); setInterval(tick, 30000);
+</script>
+</body>
+</html>
