@@ -217,10 +217,10 @@ const DATA = {
   },
   // [équipe, V, D, %]
   divisions: {
-    "Atlantique":[["Ottawa",22,10,.662],["Floride",20,10,.643],["Tampa Bay",19,11,.618],["Montréal",17,12,.569],["Boston",19,14,.574],["Buffalo",17,13,.557],["Toronto",12,18,.417],["Détroit",12,18,.414]],
-    "Métropolitaine":[["Caroline",27,5,.814],["New Jersey",26,9,.743],["NY Islanders",16,12,.557],["NY Rangers",18,16,.528],["Washington",18,14,.563],["Philadelphie",14,17,.459],["Pittsburgh",15,18,.458],["Columbus",15,17,.470]],
-    "Centrale":[["Minnesota",24,7,.730],["Colorado",21,9,.671],["Utah",20,13,.595],["Nashville",18,10,.614],["Dallas",20,11,.636],["St. Louis",18,14,.556],["Winnipeg",17,14,.542],["Chicago",13,20,.400]],
-    "Pacifique":[["Edmonton",25,8,.730],["Vegas",19,8,.653],["Anaheim",17,17,.500],["San Jose",17,18,.487],["Seattle",15,13,.529],["Calgary",14,18,.444],["Los Angeles",14,16,.469],["Vancouver",7,28,.216]]
+    "Atlantique":[["Ottawa Sénateurs",22,10,.662],["Floride Panthers",20,10,.643],["Tampa Bay Lightning",19,11,.618],["Montréal Canadiens",17,12,.569],["Boston Bruins",19,14,.574],["Buffalo Sabres",17,13,.557],["Toronto Maple Leafs",12,18,.417],["Détroit Red Wings",12,18,.414]],
+    "Métropolitaine":[["Caroline Hurricanes",27,5,.814],["New Jersey Devils",26,9,.743],["New York Islanders",16,12,.557],["New York Rangers",18,16,.528],["Washington Capitals",18,14,.563],["Philadelphie Flyers",14,17,.459],["Pittsburgh Penguins",15,18,.458],["Columbus Blue Jackets",15,17,.470]],
+    "Centrale":[["Minnesota Wild",24,7,.730],["Colorado Avalanche",21,9,.671],["Utah Mammoth",20,13,.595],["Nashville Predators",18,10,.614],["Dallas Stars",20,11,.636],["St. Louis Blues",18,14,.556],["Winnipeg Jets",17,14,.542],["Chicago Blackhawks",13,20,.400]],
+    "Pacifique":[["Edmonton Oilers",25,8,.730],["Vegas Golden Knights",19,8,.653],["Anaheim Ducks",17,17,.500],["San Jose Sharks",17,18,.487],["Seattle Kraken",15,13,.529],["Calgary Flames",14,18,.444],["Los Angeles Kings",14,16,.469],["Vancouver Canucks",7,28,.216]]
   }
 };
 
@@ -270,7 +270,7 @@ const pages = ["Canadiens","Métropolitaine","Centrale","Pacifique"];
 function divTable(name){
   const rows = DATA.divisions[name];
   return `<div class="tbl-wrap"><table><thead><tr><th>#</th><th>Équipe</th><th>V</th><th>D</th><th>%</th></tr></thead><tbody>${
-    rows.map((t,i)=>`<tr class="${t[0]==='Montréal'?'me-mtl':''}"><td>${i+1}</td><td>${t[0]}</td><td>${t[1]}</td><td>${t[2]}</td><td>${t[3].toFixed(3).replace(/^0/,'')}</td></tr>`).join("")
+    rows.map((t,i)=>`<tr class="${t[0]==='Montréal Canadiens'?'me-mtl':''}"><td>${i+1}</td><td>${t[0]}</td><td>${t[1]}</td><td>${t[2]}</td><td>${t[3].toFixed(3).replace(/^0/,'')}</td></tr>`).join("")
   }</tbody></table></div><p class="legend">Ordre officiel de la division. Le % tient compte des défaites en prolongation, non comptées dans la colonne D.</p>`;
 }
 function renderLnh(p){
