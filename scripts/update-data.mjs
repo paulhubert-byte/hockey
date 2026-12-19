@@ -267,6 +267,9 @@ export function updateNhlData(data, schedule, standings, now) {
   const start = Date.parse(current.iso);
   const dueGame = schedule.games.find(game => Date.parse(game.startTimeUTC) === start);
   if (!dueGame) throw new Error(`Match LNH introuvable pour ${current.iso}`);
+  if (dueGame.gameType !== 2) {
+    return { updated: false, reason: 'Seule la saison régulière LNH est automatisée' };
+  }
   if (!isFinal(dueGame) || !hasScore(dueGame)) {
     return { updated: false, reason: `Le match LNH du ${current.iso} n’est pas encore final dans l’API` };
   }
@@ -284,7 +287,7 @@ export function updateNhlData(data, schedule, standings, now) {
     const away = nhlTeam(game.awayTeam.abbrev);
     return [upcomingLabel(game.startTimeUTC), `${home.name} – ${away.name}`];
   });
-  if (dueGame.gameType === 2) data.divisions = nhlDivisions(standings.standings);
+  data.divisions = nhlDivisions(standings.standings);
   return { updated: true, label: `LNH : ${nhlGame(dueGame).m} ${nhlGame(dueGame).s}` };
 }
 
@@ -424,6 +427,9 @@ async function fetchMagnusNext(currentNext, now, fetchImpl) {
 
 async function updateRouen(data, now, fetchImpl) {
   const current = data.rouen.next;
+  if (!current.comp.toLowerCase().includes('ligue magnus')) {
+    return { updated: false, reason: 'Seule la Ligue Magnus est automatisée pour Rouen', sources: [] };
+  }
   const [result, next] = await Promise.all([
     fetchMagnusResult(current, now, fetchImpl),
     fetchMagnusNext(current, now, fetchImpl)
@@ -465,11 +471,19 @@ export async function runUpdate(html, nowValue, fetchImpl = fetch) {
       pending.push(`${section.key} : ${error.message}`);
     }
   }
-  if (!updates.length) return { html, changed: false, updates, pending, due };
+  if (pending.length || !updates.length) return { html, changed: false, updates: [], pending, due };
   let output = replaceData(html, data);
   output = output.replace(/<p class="stamp">[\s\S]*?<\/p>/, `<p class="stamp">${escapeHtml(formatStamp(now))}</p>`);
   const rouen = updates.find(update => update.section === 'rouen');
   if (rouen) output = replaceRouenNote(output, rouen);
+  const script = output.match(/<script>([\s\S]*?)<\/script>/);
+  if (!script) throw new Error('Script de la page introuvable après la mise à jour');
+  new vm.Script(script[1]);
+  const validated = extractData(output).data;
+  if (validated.rouen.table.length !== 12) throw new Error('Classement Magnus incomplet après la mise à jour');
+  for (const rows of Object.values(validated.divisions)) {
+    if (rows.length !== 8) throw new Error('Classement LNH incomplet après la mise à jour');
+  }
   return { html: output, changed: true, updates, pending, due };
 }
 
@@ -500,12 +514,11 @@ async function main() {
     '## Sources',
     ...result.updates.flatMap(update => update.sources || []).map(source => `- ${source}`),
     '',
-    '## À vérifier avant fusion',
-    '- Scores et issue du match.',
-    '- Classements et prochain match.',
-    '- Hors saison régulière, compatibilité des tableaux de coupe ou de playoffs.'
+    '## Contrôles automatiques',
+    '- Score final et données complètes validés par le script.',
+    '- Syntaxe de la page et tests du workflow validés avant fusion.',
+    '- Publication limitée à la Ligue Magnus et à la saison régulière LNH.'
   ];
-  if (result.pending.length) bodyLines.push('', '## Points en attente', ...result.pending.map(item => `- ${item}`));
   const body = bodyLines.join('\n');
   if (process.env.PR_BODY_FILE) fs.writeFileSync(process.env.PR_BODY_FILE, `${body}\n`);
   writeOutput('changed', 'true');

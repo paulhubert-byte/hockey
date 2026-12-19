@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
 import {
   NHL_TEAMS,
   extractData,
@@ -28,7 +30,12 @@ function baseData() {
         watch: [{ label: 'Regarder sur Magnus.TV', url: 'https://www.magnus.tv', primary: true }]
       },
       games: [],
-      table: []
+      table: [
+        ['Rouen', 24, 56, 94, 47], ['Grenoble', 22, 55, 103, 44], ['Marseille', 23, 39, 72, 69],
+        ['Angers', 24, 38, 72, 69], ['Chamonix', 23, 37, 73, 83], ['Bordeaux', 21, 35, 76, 69],
+        ['Nice', 22, 34, 66, 66], ['Cergy-Pontoise', 22, 26, 67, 78], ['Amiens', 22, 25, 59, 83],
+        ['Gap', 22, 24, 54, 77], ['Briançon', 22, 22, 44, 61], ['Anglet', 21, 11, 51, 85]
+      ]
     },
     mtl: {
       next: {
@@ -44,7 +51,7 @@ function baseData() {
       games: [],
       upcoming: []
     },
-    divisions: { Atlantique: [], Métropolitaine: [], Centrale: [], Pacifique: [] }
+    divisions: nhlDivisions(standingsFixture())
   };
 }
 
@@ -334,4 +341,68 @@ test('runUpdate produit une page Rouen complète après échéance', async () =>
   assert.equal(updated.rouen.table.length, 12);
   assert.equal(updated.rouen.next.away, 'Cergy-Pontoise');
   assert(result.html.includes('Dernier match : Rouen – Briançon 4-3'));
+});
+
+test('updateNhlData refuse les playoffs sans modifier les données', () => {
+  const data = baseData();
+  const schedule = scheduleFixture();
+  schedule.games[0].gameType = 3;
+  const before = structuredClone(data);
+  const result = updateNhlData(data, schedule, { standings: standingsFixture() }, new Date('2026-12-19T06:30:00Z'));
+  assert.equal(result.updated, false);
+  assert.match(result.reason, /saison régulière/);
+  assert.deepEqual(data, before);
+});
+
+test('runUpdate ignore les coupes sans appel réseau', async () => {
+  const data = baseData();
+  data.rouen.next.comp = 'Coupe de France';
+  data.mtl.next.iso = '2026-12-25T01:30:00+01:00';
+  let calls = 0;
+  const result = await runUpdate(htmlForData(data), '2026-12-19T01:00:00Z', async () => {
+    calls += 1;
+    throw new Error('Appel inattendu');
+  });
+  assert.equal(result.changed, false);
+  assert.equal(calls, 0);
+  assert.match(result.pending[0], /Ligue Magnus/);
+});
+
+test('runUpdate ne publie aucune mise à jour partielle si une source échoue', async () => {
+  const data = baseData();
+  const original = htmlForData(data);
+  const fetchMock = async url => {
+    if (url.includes('club-schedule-season')) return jsonResponse(scheduleFixture());
+    if (url.includes('standings/now')) return jsonResponse({ standings: standingsFixture() });
+    if (url.includes('planetehockey.com/wp-json')) return jsonResponse([]);
+    if (url.includes('hockeyfactory.fr/ligue-magnus')) return textResponse(magnusNextHtml());
+    throw new Error(`URL inattendue : ${url}`);
+  };
+  const result = await runUpdate(original, '2026-12-19T07:00:00Z', fetchMock);
+  assert.equal(result.changed, false);
+  assert.equal(result.html, original);
+  assert.equal(result.updates.length, 0);
+  assert.equal(result.pending.length, 1);
+});
+
+test('index.html et ses données sont valides', () => {
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const script = html.match(/<script>([\s\S]*?)<\/script>/);
+  assert(script, 'Script de la page introuvable');
+  new vm.Script(script[1]);
+  const { data } = extractData(html);
+  assert.equal(data.rouen.table.length, 12);
+  for (const rows of Object.values(data.divisions)) assert.equal(rows.length, 8);
+});
+
+test('le workflow reteste la page générée avant la fusion et évite les interblocages', () => {
+  const workflow = fs.readFileSync(new URL('../.github/workflows/update-data.yml', import.meta.url), 'utf8');
+  const testsAfter = workflow.indexOf('Tests après mise à jour');
+  const mergeable = workflow.indexOf("status=\"$(gh pr view");
+  const merge = workflow.indexOf('gh pr merge "$pr_number" --merge');
+  assert(testsAfter > 0, 'Tests après génération absents');
+  assert(mergeable > testsAfter, 'Attente de fusionnabilité absente');
+  assert(merge > mergeable, 'La fusion doit intervenir après les contrôles');
+  assert(workflow.includes('group: hockey-data-update-${{ github.event_name }}-${{ github.ref }}'));
+  assert(workflow.includes("if: github.event_name != 'pull_request'"));
 });
