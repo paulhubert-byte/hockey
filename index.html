@@ -165,8 +165,8 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-
 
   <div class="update">
     <p class="stamp">Données au 19 décembre 2026, 10h28 · Heure de Paris</p>
-    <a class="btn primary" id="ask-update" href="https://claude.ai/new" target="_blank" rel="noopener">Demander une mise à jour</a>
-    <p class="note" id="ask-msg" aria-live="polite">Copie la demande et ouvre Claude.</p>
+    <a class="btn primary" id="ask-update" href="https://chat.mistral.ai/" target="_blank" rel="noopener">Demander une mise à jour à Vibe</a>
+    <p class="note" id="ask-msg" aria-live="polite">Copie la demande et ouvre Vibe.</p>
   </div>
 </main>
 
@@ -301,15 +301,15 @@ document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
 }));
 try{ const saved = localStorage.getItem("hockey-tab"); if(saved){ const t=document.querySelector(`.tab[data-view="${saved}"]`); if(t) t.click(); } }catch(e){}
 
-const ASK = "Mets à jour l'appli hockey : https://claude.ai/artifact/D1bjbpKgn4di9R8g6RDmLN";
+const ASK = "Mets à jour l'appli hockey dans le dépôt https://github.com/paulhubert-byte/hockey avec les derniers résultats et classements.";
 $("#ask-update").addEventListener("click", ()=>{
   const msg = $("#ask-msg");
   try{
     navigator.clipboard.writeText(ASK).then(
-      ()=>{ msg.textContent = "Phrase copiée : colle-la dans Claude et envoie."; },
-      ()=>{ msg.textContent = "Copie impossible. Écris dans Claude : " + ASK; }
+      ()=>{ msg.textContent = "Phrase copiée : colle-la dans Vibe et envoie."; },
+      ()=>{ msg.textContent = "Copie impossible. Écris dans Vibe : " + ASK; }
     );
-  }catch(e){ msg.textContent = "Copie impossible. Écris dans Claude : " + ASK; }
+  }catch(e){ msg.textContent = "Copie impossible. Écris dans Vibe : " + ASK; }
 });
 
 tick(); setInterval(tick, 30000);
