@@ -131,7 +131,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-
       <div class="panel">
         <h2>Derniers matchs</h2>
         <ul class="games" id="rouen-games"></ul>
-        <p class="note">Reprise de la Ligue Magnus vendredi 18 décembre : Rouen – Briançon à 20h00, Île Lacroix. Rouen est qualifié en demi-finale de Coupe de France grâce à sa victoire 7-0 chez les Français Volants.</p>
+        <p class="note">Rouen reste leader après sa 12<sup>e</sup> victoire consécutive (4-3 contre Briançon, vendredi 18 décembre). Prochain match : dimanche 20 décembre à 18h00 contre Cergy-Pontoise, Île Lacroix. Demi-finale de Coupe de France le 5 janvier.</p>
       </div>
       <div class="panel">
         <h2>Classement Ligue Magnus</h2>
@@ -164,7 +164,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-
   </section>
 
   <div class="update">
-    <p class="stamp">Données au 17 décembre 2026, 17h34 · Heure de Paris</p>
+    <p class="stamp">Données au 19 décembre 2026, 10h28 · Heure de Paris</p>
     <a class="btn primary" id="ask-update" href="https://claude.ai/new" target="_blank" rel="noopener">Demander une mise à jour</a>
     <p class="note" id="ask-msg" aria-live="polite">Copie la demande et ouvre Claude.</p>
   </div>
@@ -184,43 +184,43 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-
 <script>
 const DATA = {
   rouen: {
-    next: { comp:"Ligue Magnus · reprise", home:"Rouen", homeSub:"Dragons", away:"Briançon", awaySub:"Diables Rouges",
-      iso:"2026-12-18T20:00:00+01:00", place:"Patinoire Nathalie-Péchalat (Île Lacroix), Rouen",
+    next: { comp:"Ligue Magnus · J23", home:"Rouen", homeSub:"Dragons", away:"Cergy-Pontoise", awaySub:"Jokers",
+      iso:"2026-12-20T18:00:00+01:00", place:"Patinoire Nathalie-Péchalat (Île Lacroix), Rouen",
       watch:[{label:"Regarder sur Magnus.TV", url:"https://www.magnus.tv", primary:true}] },
     games: [
+      {d:"18 déc.", comp:"Magnus", m:"Rouen – Briançon", s:"4-3", r:"w"},
       {d:"15 déc.", comp:"Coupe de France", m:"Français Volants – Rouen", s:"0-7", r:"w"},
       {d:"6 déc.", comp:"Magnus", m:"Anglet – Rouen", s:"1-4", r:"w"},
       {d:"4 déc.", comp:"Magnus", m:"Grenoble – Rouen", s:"4-5 tab", r:"w"},
       {d:"1er déc.", comp:"Magnus", m:"Rouen – Marseille", s:"5-1", r:"w"},
-      {d:"29 nov.", comp:"Magnus", m:"Gap – Rouen", s:"3-7", r:"w"},
     ],
     table: [
-      ["Rouen",23,53,90,44],["Grenoble",21,52,95,42],["Angers",23,38,70,61],["Marseille",22,36,66,66],
-      ["Bordeaux",21,35,76,69],["Chamonix",22,34,67,82],["Nice",21,31,61,63],["Cergy-Pontoise",21,26,64,72],
-      ["Amiens",21,25,56,78],["Gap",21,24,53,71],["Briançon",21,22,41,57],["Anglet",21,11,51,85]
+      ["Rouen",24,56,94,47],["Grenoble",22,55,103,44],["Marseille",23,39,72,69],["Angers",24,38,72,69],
+      ["Chamonix",23,37,73,83],["Bordeaux",21,35,76,69],["Nice",22,34,66,66],["Cergy-Pontoise",22,26,67,78],
+      ["Amiens",22,25,59,83],["Gap",22,24,54,77],["Briançon",22,22,44,61],["Anglet",21,11,51,85]
     ]
   },
   mtl: {
-    next: { comp:"LNH", home:"Sabres", homeSub:"Buffalo", away:"Montréal", awaySub:"Canadiens",
-      iso:"2026-12-19T01:30:00+01:00", place:"KeyBank Center, Buffalo",
+    next: { comp:"LNH", home:"Wild", homeSub:"Minnesota", away:"Montréal", awaySub:"Canadiens",
+      iso:"2026-12-20T01:00:00+01:00", place:"Grand Casino Arena, Saint Paul (Minnesota)",
       watch:[{label:"Regarder sur DAZN", url:"https://www.dazn.com/fr-FR/home", primary:true}] },
     games: [
+      {d:"18 déc.", m:"Sabres – Canadiens", s:"4-3 prol.", r:"l"},
       {d:"15 déc.", m:"Oilers – Canadiens", s:"1-4", r:"w"},
       {d:"12 déc.", m:"Blue Jackets – Canadiens", s:"2-5", r:"w"},
       {d:"11 déc.", m:"Canadiens – Ducks", s:"3-4 prol.", r:"l"},
       {d:"9 déc.", m:"Canadiens – Golden Knights", s:"3-5", r:"l"},
-      {d:"7 déc.", m:"Canadiens – Sénateurs", s:"1-2", r:"l"},
     ],
     upcoming: [
-      ["20 déc. 1h00","Wild – Canadiens"],["23 déc. 1h00","Blue Jackets – Canadiens"],["27 déc. 1h00","Canadiens – Maple Leafs"],["28 déc. 1h00","Canadiens – Stars"]
+      ["23 déc. 1h00","Blue Jackets – Canadiens"],["27 déc. 1h00","Canadiens – Maple Leafs"],["28 déc. 1h00","Canadiens – Stars"],["30 déc. 1h00","Canadiens – Blue Jackets"]
     ]
   },
   // [équipe, V, D, %]
   divisions: {
-    "Atlantique":[["Ottawa",22,9,.681],["Floride",20,10,.643],["Tampa Bay",18,11,.606],["Montréal",17,12,.571],["Boston",19,13,.591],["Détroit",16,13,.544],["Buffalo",12,17,.429],["Toronto",11,17,.409]],
-    "Métropolitaine":[["Caroline",26,4,.833],["NY Rangers",25,9,.735],["New Jersey",18,15,.543],["Pittsburgh",15,12,.544],["Philadelphie",18,13,.581],["NY Islanders",13,17,.444],["Washington",14,18,.441],["Columbus",14,17,.453]],
-    "Centrale":[["Minnesota",23,7,.722],["Dallas",21,9,.676],["Colorado",20,10,.656],["Winnipeg",19,13,.583],["St. Louis",17,10,.603],["Nashville",17,14,.542],["Utah",17,14,.543],["Chicago",12,20,.382]],
-    "Pacifique":[["Edmonton",24,8,.722],["Los Angeles",19,8,.657],["Vancouver",17,16,.514],["Vegas",17,18,.487],["Calgary",15,13,.531],["Seattle",14,18,.443],["Anaheim",13,16,.452],["San Jose",7,28,.216]]
+    "Atlantique":[["Ottawa",22,10,.662],["Floride",20,10,.643],["Tampa Bay",19,11,.618],["Montréal",17,12,.569],["Boston",19,14,.574],["Buffalo",17,13,.557],["Toronto",12,18,.417],["Détroit",12,18,.414]],
+    "Métropolitaine":[["Caroline",27,5,.814],["New Jersey",26,9,.743],["NY Islanders",16,12,.557],["NY Rangers",18,16,.528],["Washington",18,14,.563],["Philadelphie",14,17,.459],["Pittsburgh",15,18,.458],["Columbus",15,17,.470]],
+    "Centrale":[["Minnesota",24,7,.730],["Colorado",21,9,.671],["Utah",20,13,.595],["Nashville",18,10,.614],["Dallas",20,11,.636],["St. Louis",18,14,.556],["Winnipeg",17,14,.542],["Chicago",13,20,.400]],
+    "Pacifique":[["Edmonton",25,8,.730],["Vegas",19,8,.653],["Anaheim",17,17,.500],["San Jose",17,18,.487],["Seattle",15,13,.529],["Calgary",14,18,.444],["Los Angeles",14,16,.469],["Vancouver",7,28,.216]]
   }
 };
 
