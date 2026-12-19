@@ -1,0 +1,65 @@
+name: Mise à jour automatique des données
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      now:
+        description: Horodatage ISO facultatif pour simuler un contrôle
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: hockey-data-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests
+        run: node --test tests/update-data.test.mjs
+      - name: Recherche des mises à jour dues
+        if: github.event_name != 'pull_request'
+        id: update
+        env:
+          NOW: ${{ inputs.now }}
+          PR_BODY_FILE: ${{ runner.temp }}/pr-body.md
+        run: node scripts/update-data.mjs
+      - name: Ouvrir la PR de validation
+        if: steps.update.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ steps.update.outputs.branch }}
+          PR_TITLE: ${{ steps.update.outputs.title }}
+          PR_BODY_FILE: ${{ runner.temp }}/pr-body.md
+        run: |
+          set -euo pipefail
+          if [ "$(gh pr list --head "$BRANCH" --state open --json number --jq 'length')" != "0" ]; then
+            echo "Une PR existe déjà pour $BRANCH"
+            exit 0
+          fi
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
+            echo "La branche $BRANCH existe déjà"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- index.html
+          git commit -m "$PR_TITLE"
+          git push origin "HEAD:refs/heads/$BRANCH"
+          gh pr create --base main --head "$BRANCH" --title "$PR_TITLE" --body-file "$PR_BODY_FILE"
