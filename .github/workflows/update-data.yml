@@ -16,13 +16,13 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: hockey-data-update
+  group: hockey-data-update-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -39,7 +39,10 @@ jobs:
           NOW: ${{ inputs.now }}
           PR_BODY_FILE: ${{ runner.temp }}/pr-body.md
         run: node scripts/update-data.mjs
-      - name: Ouvrir la PR de validation
+      - name: Tests après mise à jour
+        if: steps.update.outputs.changed == 'true'
+        run: node --test tests/update-data.test.mjs
+      - name: Publier automatiquement
         if: steps.update.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -49,17 +52,35 @@ jobs:
           PR_BODY_FILE: ${{ runner.temp }}/pr-body.md
         run: |
           set -euo pipefail
-          if [ "$(gh pr list --head "$BRANCH" --state open --json number --jq 'length')" != "0" ]; then
-            echo "Une PR existe déjà pour $BRANCH"
-            exit 0
+          pr_number="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -z "$pr_number" ]; then
+            if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
+              echo "La branche $BRANCH existe sans PR ouverte ; aucune publication automatique."
+              exit 1
+            fi
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -- index.html
+            git commit -m "$PR_TITLE"
+            git push origin "HEAD:refs/heads/$BRANCH"
+            pr_url="$(gh pr create --base main --head "$BRANCH" --title "$PR_TITLE" --body-file "$PR_BODY_FILE")"
+            pr_number="${pr_url##*/}"
           fi
-          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
-            echo "La branche $BRANCH existe déjà"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- index.html
-          git commit -m "$PR_TITLE"
-          git push origin "HEAD:refs/heads/$BRANCH"
-          gh pr create --base main --head "$BRANCH" --title "$PR_TITLE" --body-file "$PR_BODY_FILE"
+          echo "Publication de la PR #$pr_number après les contrôles"
+          for attempt in $(seq 1 30); do
+            status="$(gh pr view "$pr_number" --json mergeStateStatus --jq '.mergeStateStatus')"
+            if [ "$status" = "CLEAN" ]; then
+              break
+            fi
+            if [ "$status" = "DIRTY" ] || [ "$status" = "BLOCKED" ]; then
+              echo "La PR #$pr_number est $status ; aucune fusion automatique."
+              exit 1
+            fi
+            if [ "$attempt" -eq 30 ]; then
+              echo "La PR #$pr_number n’est pas devenue fusionnable à temps"
+              exit 1
+            fi
+            sleep 10
+          done
+          gh pr merge "$pr_number" --merge
+          echo "PR #$pr_number fusionnée automatiquement"
