@@ -12,8 +12,7 @@ import {
   parseMagnusNext,
   nhlDivisions,
   updateNhlData,
-  runUpdate,
-  branchForDue
+  runUpdate
 } from '../scripts/update-data.mjs';
 
 function baseData() {
@@ -221,14 +220,6 @@ test('le délai de six heures est inclusif et précis', () => {
   assert.equal(isDue(start, new Date('2026-12-19T01:00:00Z')), true);
 });
 
-test('branchForDue reste stable pour le même match et change pour un autre match', () => {
-  const rouen = { key: 'rouen', match: { iso: '2026-12-18T20:00:00+01:00' } };
-  const mtl = { key: 'mtl', match: { iso: '2026-12-19T01:30:00+01:00' } };
-  assert.equal(branchForDue([rouen, mtl]), branchForDue([mtl, rouen]));
-  assert.notEqual(branchForDue([rouen]), branchForDue([{ key: 'rouen', match: { iso: '2026-12-20T18:00:00+01:00' } }]));
-  assert.match(branchForDue([rouen]), /^auto\/update-[a-f0-9]{12}$/);
-});
-
 test('formatStamp utilise la date et l’heure de Paris', () => {
   assert.equal(formatStamp('2026-12-19T09:28:00Z'), 'Données au 19 décembre 2026, 10h28 · Heure de Paris');
 });
@@ -368,9 +359,10 @@ test('runUpdate ignore les coupes sans appel réseau', async () => {
   assert.match(result.pending[0], /Ligue Magnus/);
 });
 
-test('runUpdate ne publie aucune mise à jour partielle si une source échoue', async () => {
+test('runUpdate publie Montréal même si Rouen est en attente', async () => {
   const data = baseData();
-  const original = htmlForData(data);
+  const rouenBefore = structuredClone(data.rouen.next);
+  const mtlBefore = data.mtl.next.iso;
   const fetchMock = async url => {
     if (url.includes('club-schedule-season')) return jsonResponse(scheduleFixture());
     if (url.includes('standings/now')) return jsonResponse({ standings: standingsFixture() });
@@ -378,11 +370,39 @@ test('runUpdate ne publie aucune mise à jour partielle si une source échoue', 
     if (url.includes('hockeyfactory.fr/ligue-magnus')) return textResponse(magnusNextHtml());
     throw new Error(`URL inattendue : ${url}`);
   };
-  const result = await runUpdate(original, '2026-12-19T07:00:00Z', fetchMock);
-  assert.equal(result.changed, false);
-  assert.equal(result.html, original);
-  assert.equal(result.updates.length, 0);
+  const result = await runUpdate(htmlForData(data), '2026-12-19T07:00:00Z', fetchMock);
+  assert.equal(result.changed, true);
+  assert.deepEqual(result.updates.map(update => update.section), ['mtl']);
   assert.equal(result.pending.length, 1);
+  const updated = extractData(result.html).data;
+  assert.notEqual(updated.mtl.next.iso, mtlBefore);
+  assert.deepEqual(JSON.parse(JSON.stringify(updated.rouen.next)), rouenBefore);
+});
+
+test('runUpdate publie Rouen même si Montréal est en attente', async () => {
+  const data = baseData();
+  const mtlBefore = structuredClone(data.mtl.next);
+  const posts = [{
+    id: 1,
+    date: '2026-12-18T23:37:00',
+    link: 'https://planetehockey.com/exemple',
+    content: { rendered: MAGNUS_RESULT_HTML }
+  }];
+  const fetchMock = async url => {
+    if (url.includes('club-schedule-season')) throw new Error('LNH indisponible');
+    if (url.includes('standings/now')) return jsonResponse({ standings: standingsFixture() });
+    if (url.includes('planetehockey.com/wp-json')) return jsonResponse(posts);
+    if (url.includes('hockeyfactory.fr/ligue-magnus')) return textResponse(magnusNextHtml());
+    throw new Error(`URL inattendue : ${url}`);
+  };
+  const result = await runUpdate(htmlForData(data), '2026-12-19T07:00:00Z', fetchMock);
+  assert.equal(result.changed, true);
+  assert.deepEqual(result.updates.map(update => update.section), ['rouen']);
+  assert.equal(result.pending.length, 1);
+  assert.match(result.pending[0], /^mtl/);
+  const updated = extractData(result.html).data;
+  assert.equal(updated.rouen.next.away, 'Cergy-Pontoise');
+  assert.deepEqual(JSON.parse(JSON.stringify(updated.mtl.next)), mtlBefore);
 });
 
 test('index.html et ses données sont valides', () => {
@@ -395,14 +415,24 @@ test('index.html et ses données sont valides', () => {
   for (const rows of Object.values(data.divisions)) assert.equal(rows.length, 8);
 });
 
-test('le workflow reteste la page générée avant la fusion et évite les interblocages', () => {
+test('le workflow reteste, pousse sur main sans écraser puis vérifie Pages', () => {
   const workflow = fs.readFileSync(new URL('../.github/workflows/update-data.yml', import.meta.url), 'utf8');
   const testsAfter = workflow.indexOf('Tests après mise à jour');
-  const mergeable = workflow.indexOf("status=\"$(gh pr view");
-  const merge = workflow.indexOf('gh pr merge "$pr_number" --merge');
+  const publish = workflow.indexOf('Publier directement sur main');
+  const push = workflow.indexOf('git push origin HEAD:main');
+  const pages = workflow.indexOf('Vérifier la publication Pages');
   assert(testsAfter > 0, 'Tests après génération absents');
-  assert(mergeable > testsAfter, 'Attente de fusionnabilité absente');
-  assert(merge > mergeable, 'La fusion doit intervenir après les contrôles');
+  assert(publish > testsAfter, 'Publication avant les tests après génération');
+  assert(push > publish, 'Push direct absent');
+  assert(pages > push, 'Vérification Pages absente ou antérieure au push');
+  assert(workflow.includes("cron: '*/5 * * * *'"));
+  assert(workflow.includes('if [ "$remote_sha" != "$base_sha" ]'));
+  assert(workflow.includes('pages: write'));
+  assert(workflow.includes('repos/$GH_REPO/pages/builds/latest'));
+  assert(workflow.includes('--method POST "repos/$GH_REPO/pages/builds"'));
+  assert(!workflow.includes('gh pr create'));
+  assert(!workflow.includes('gh pr merge'));
+  assert(!workflow.includes('pull-requests: write'));
   assert(workflow.includes('group: hockey-data-update-${{ github.event_name }}-${{ github.ref }}'));
   assert(workflow.includes("if: github.event_name != 'pull_request'"));
 });

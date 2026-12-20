@@ -2,7 +2,7 @@ name: Mise à jour automatique des données
 
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: '*/5 * * * *'
   pull_request:
   workflow_dispatch:
     inputs:
@@ -13,7 +13,7 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
+  pages: write
 
 concurrency:
   group: hockey-data-update-${{ github.event_name }}-${{ github.ref }}
@@ -37,50 +37,47 @@ jobs:
         id: update
         env:
           NOW: ${{ inputs.now }}
-          PR_BODY_FILE: ${{ runner.temp }}/pr-body.md
         run: node scripts/update-data.mjs
       - name: Tests après mise à jour
         if: steps.update.outputs.changed == 'true'
         run: node --test tests/update-data.test.mjs
-      - name: Publier automatiquement
+      - name: Publier directement sur main
         if: steps.update.outputs.changed == 'true'
+        env:
+          UPDATE_TITLE: ${{ steps.update.outputs.title }}
+        run: |
+          set -euo pipefail
+          base_sha="$(git rev-parse HEAD)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- index.html
+          git commit -m "$UPDATE_TITLE"
+          git fetch origin main
+          remote_sha="$(git rev-parse FETCH_HEAD)"
+          if [ "$remote_sha" != "$base_sha" ]; then
+            echo "main a avancé de $base_sha à $remote_sha ; nouvelle tentative au prochain contrôle."
+            exit 1
+          fi
+          git push origin HEAD:main
+          echo "Publication directe sur main réussie"
+      - name: Vérifier la publication Pages
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          BRANCH: ${{ steps.update.outputs.branch }}
-          PR_TITLE: ${{ steps.update.outputs.title }}
-          PR_BODY_FILE: ${{ runner.temp }}/pr-body.md
         run: |
           set -euo pipefail
-          pr_number="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
-          if [ -z "$pr_number" ]; then
-            if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
-              echo "La branche $BRANCH existe sans PR ouverte ; aucune publication automatique."
-              exit 1
-            fi
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -- index.html
-            git commit -m "$PR_TITLE"
-            git push origin "HEAD:refs/heads/$BRANCH"
-            pr_url="$(gh pr create --base main --head "$BRANCH" --title "$PR_TITLE" --body-file "$PR_BODY_FILE")"
-            pr_number="${pr_url##*/}"
+          main_sha="$(gh api "repos/$GH_REPO/commits/main" --jq '.sha')"
+          pages="$(gh api "repos/$GH_REPO/pages/builds/latest" --jq '.commit + " " + .status')"
+          pages_sha="${pages%% *}"
+          pages_status="${pages#* }"
+          if [ "$pages_sha" = "$main_sha" ] && [ "$pages_status" = "built" ]; then
+            echo "Pages est à jour"
+            exit 0
           fi
-          echo "Publication de la PR #$pr_number après les contrôles"
-          for attempt in $(seq 1 30); do
-            status="$(gh pr view "$pr_number" --json mergeStateStatus --jq '.mergeStateStatus')"
-            if [ "$status" = "CLEAN" ]; then
-              break
-            fi
-            if [ "$status" = "DIRTY" ] || [ "$status" = "BLOCKED" ]; then
-              echo "La PR #$pr_number est $status ; aucune fusion automatique."
-              exit 1
-            fi
-            if [ "$attempt" -eq 30 ]; then
-              echo "La PR #$pr_number n’est pas devenue fusionnable à temps"
-              exit 1
-            fi
-            sleep 10
-          done
-          gh pr merge "$pr_number" --merge
-          echo "PR #$pr_number fusionnée automatiquement"
+          if [ "$pages_status" = "building" ] || [ "$pages_status" = "queued" ]; then
+            echo "Un build Pages est déjà en cours"
+            exit 0
+          fi
+          gh api --method POST "repos/$GH_REPO/pages/builds" >/dev/null
+          echo "Build Pages demandé pour $main_sha"
