@@ -164,7 +164,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-
   </section>
 
   <div class="update">
-    <p class="stamp">Données au 19 décembre 2026, 15h36 · Heure de Paris</p>
+    <p class="stamp">Données au 20 décembre 2026, 8h45 · Heure de Paris</p>
     <a class="btn primary" id="ask-update" href="https://chat.mistral.ai/" target="_blank" rel="noopener">Demander une mise à jour à Vibe</a>
     <p class="note" id="ask-msg" aria-live="polite">Copie la demande et ouvre Vibe.</p>
   </div>
@@ -183,44 +183,416 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-
 
 <script>
 const DATA = {
-  rouen: {
-    next: { comp:"Ligue Magnus · J23", home:"Rouen", homeSub:"Dragons", away:"Cergy-Pontoise", awaySub:"Jokers",
-      iso:"2026-12-20T18:00:00+01:00", place:"Patinoire Nathalie-Péchalat (Île Lacroix), Rouen",
-      watch:[{label:"Regarder sur Magnus.TV", url:"https://www.magnus.tv", primary:true}] },
-    games: [
-      {d:"18 déc.", comp:"Magnus", m:"Rouen – Briançon", s:"4-3", r:"w"},
-      {d:"15 déc.", comp:"Coupe de France", m:"Français Volants – Rouen", s:"0-7", r:"w"},
-      {d:"6 déc.", comp:"Magnus", m:"Anglet – Rouen", s:"1-4", r:"w"},
-      {d:"4 déc.", comp:"Magnus", m:"Grenoble – Rouen", s:"4-5 tab", r:"w"},
-      {d:"1er déc.", comp:"Magnus", m:"Rouen – Marseille", s:"5-1", r:"w"},
+  "rouen": {
+    "next": {
+      "comp": "Ligue Magnus · J23",
+      "home": "Rouen",
+      "homeSub": "Dragons",
+      "away": "Cergy-Pontoise",
+      "awaySub": "Jokers",
+      "iso": "2026-12-20T18:00:00+01:00",
+      "place": "Patinoire Nathalie-Péchalat (Île Lacroix), Rouen",
+      "watch": [
+        {
+          "label": "Regarder sur Magnus.TV",
+          "url": "https://www.magnus.tv",
+          "primary": true
+        }
+      ]
+    },
+    "games": [
+      {
+        "d": "18 déc.",
+        "comp": "Magnus",
+        "m": "Rouen – Briançon",
+        "s": "4-3",
+        "r": "w"
+      },
+      {
+        "d": "15 déc.",
+        "comp": "Coupe de France",
+        "m": "Français Volants – Rouen",
+        "s": "0-7",
+        "r": "w"
+      },
+      {
+        "d": "6 déc.",
+        "comp": "Magnus",
+        "m": "Anglet – Rouen",
+        "s": "1-4",
+        "r": "w"
+      },
+      {
+        "d": "4 déc.",
+        "comp": "Magnus",
+        "m": "Grenoble – Rouen",
+        "s": "4-5 tab",
+        "r": "w"
+      },
+      {
+        "d": "1er déc.",
+        "comp": "Magnus",
+        "m": "Rouen – Marseille",
+        "s": "5-1",
+        "r": "w"
+      }
     ],
-    table: [
-      ["Rouen",24,56,94,47],["Grenoble",22,55,103,44],["Marseille",23,39,72,69],["Angers",24,38,72,69],
-      ["Chamonix",23,37,73,83],["Bordeaux",21,35,76,69],["Nice",22,34,66,66],["Cergy-Pontoise",22,26,67,78],
-      ["Amiens",22,25,59,83],["Gap",22,24,54,77],["Briançon",22,22,44,61],["Anglet",21,11,51,85]
+    "table": [
+      [
+        "Rouen",
+        24,
+        56,
+        94,
+        47
+      ],
+      [
+        "Grenoble",
+        22,
+        55,
+        103,
+        44
+      ],
+      [
+        "Marseille",
+        23,
+        39,
+        72,
+        69
+      ],
+      [
+        "Angers",
+        24,
+        38,
+        72,
+        69
+      ],
+      [
+        "Chamonix",
+        23,
+        37,
+        73,
+        83
+      ],
+      [
+        "Bordeaux",
+        21,
+        35,
+        76,
+        69
+      ],
+      [
+        "Nice",
+        22,
+        34,
+        66,
+        66
+      ],
+      [
+        "Cergy-Pontoise",
+        22,
+        26,
+        67,
+        78
+      ],
+      [
+        "Amiens",
+        22,
+        25,
+        59,
+        83
+      ],
+      [
+        "Gap",
+        22,
+        24,
+        54,
+        77
+      ],
+      [
+        "Briançon",
+        22,
+        22,
+        44,
+        61
+      ],
+      [
+        "Anglet",
+        21,
+        11,
+        51,
+        85
+      ]
     ]
   },
-  mtl: {
-    next: { comp:"LNH", home:"Wild", homeSub:"Minnesota", away:"Montréal", awaySub:"Canadiens",
-      iso:"2026-12-20T01:00:00+01:00", place:"Grand Casino Arena, Saint Paul (Minnesota)",
-      watch:[{label:"Regarder sur DAZN", url:"https://www.dazn.com/fr-FR/home", primary:true}] },
-    games: [
-      {d:"18 déc.", m:"Sabres – Canadiens", s:"4-3 prol.", r:"l"},
-      {d:"14 déc.", m:"Canadiens – Oilers", s:"4-1", r:"w"},
-      {d:"12 déc.", m:"Blue Jackets – Canadiens", s:"2-5", r:"w"},
-      {d:"10 déc.", m:"Canadiens – Ducks", s:"3-4 prol.", r:"l"},
-      {d:"9 déc.", m:"Canadiens – Golden Knights", s:"3-5", r:"l"},
+  "mtl": {
+    "next": {
+      "comp": "LNH",
+      "home": "Blue Jackets",
+      "homeSub": "Columbus",
+      "away": "Montréal",
+      "awaySub": "Canadiens",
+      "iso": "2026-12-23T00:00:00Z",
+      "place": "Nationwide Arena",
+      "watch": [
+        {
+          "label": "Regarder sur DAZN",
+          "url": "https://www.dazn.com/fr-FR/home",
+          "primary": true
+        }
+      ]
+    },
+    "games": [
+      {
+        "d": "19 déc.",
+        "m": "Wild – Canadiens",
+        "s": "3-4 prol.",
+        "r": "w"
+      },
+      {
+        "d": "18 déc.",
+        "m": "Sabres – Canadiens",
+        "s": "4-3 prol.",
+        "r": "l"
+      },
+      {
+        "d": "14 déc.",
+        "m": "Canadiens – Oilers",
+        "s": "4-1",
+        "r": "w"
+      },
+      {
+        "d": "12 déc.",
+        "m": "Blue Jackets – Canadiens",
+        "s": "2-5",
+        "r": "w"
+      },
+      {
+        "d": "10 déc.",
+        "m": "Canadiens – Ducks",
+        "s": "3-4 prol.",
+        "r": "l"
+      }
     ],
-    upcoming: [
-      ["23 déc. 1h00","Blue Jackets – Canadiens"],["27 déc. 1h00","Canadiens – Maple Leafs"],["28 déc. 1h00","Canadiens – Stars"],["30 déc. 1h00","Canadiens – Blue Jackets"]
+    "upcoming": [
+      [
+        "27 déc. 1h00",
+        "Canadiens – Maple Leafs"
+      ],
+      [
+        "28 déc. 1h00",
+        "Canadiens – Stars"
+      ],
+      [
+        "30 déc. 1h00",
+        "Canadiens – Blue Jackets"
+      ],
+      [
+        "31 déc. 20h00",
+        "Lightning – Canadiens"
+      ]
     ]
   },
-  // [équipe, V, D, %]
-  divisions: {
-    "Atlantique":[["Ottawa Sénateurs",22,10,.662],["Floride Panthers",20,10,.643],["Tampa Bay Lightning",19,11,.618],["Montréal Canadiens",17,12,.569],["Boston Bruins",19,14,.574],["Buffalo Sabres",17,13,.557],["Toronto Maple Leafs",12,18,.417],["Détroit Red Wings",12,18,.414]],
-    "Métropolitaine":[["Caroline Hurricanes",27,5,.814],["New Jersey Devils",26,9,.743],["New York Islanders",16,12,.557],["New York Rangers",18,16,.528],["Washington Capitals",18,14,.563],["Philadelphie Flyers",14,17,.459],["Pittsburgh Penguins",15,18,.458],["Columbus Blue Jackets",15,17,.470]],
-    "Centrale":[["Minnesota Wild",24,7,.730],["Colorado Avalanche",21,9,.671],["Utah Mammoth",20,13,.595],["Nashville Predators",18,10,.614],["Dallas Stars",20,11,.636],["St. Louis Blues",18,14,.556],["Winnipeg Jets",17,14,.542],["Chicago Blackhawks",13,20,.400]],
-    "Pacifique":[["Edmonton Oilers",25,8,.730],["Vegas Golden Knights",19,8,.653],["Anaheim Ducks",17,17,.500],["San Jose Sharks",17,18,.487],["Seattle Kraken",15,13,.529],["Calgary Flames",14,18,.444],["Los Angeles Kings",14,16,.469],["Vancouver Canucks",7,28,.216]]
+  "divisions": {
+    "Atlantique": [
+      [
+        "Ottawa Sénateurs",
+        22,
+        10,
+        0.662
+      ],
+      [
+        "Floride Panthers",
+        21,
+        10,
+        0.653
+      ],
+      [
+        "Tampa Bay Lightning",
+        20,
+        11,
+        0.629
+      ],
+      [
+        "Montréal Canadiens",
+        18,
+        12,
+        0.581
+      ],
+      [
+        "Boston Bruins",
+        19,
+        15,
+        0.557
+      ],
+      [
+        "Buffalo Sabres",
+        17,
+        13,
+        0.557
+      ],
+      [
+        "Toronto Maple Leafs",
+        12,
+        19,
+        0.405
+      ],
+      [
+        "Détroit Red Wings",
+        12,
+        18,
+        0.414
+      ]
+    ],
+    "Métropolitaine": [
+      [
+        "Caroline Hurricanes",
+        27,
+        5,
+        0.814
+      ],
+      [
+        "New Jersey Devils",
+        27,
+        9,
+        0.75
+      ],
+      [
+        "New York Islanders",
+        16,
+        12,
+        0.557
+      ],
+      [
+        "New York Rangers",
+        18,
+        16,
+        0.528
+      ],
+      [
+        "Washington Capitals",
+        18,
+        15,
+        0.545
+      ],
+      [
+        "Philadelphie Flyers",
+        14,
+        17,
+        0.459
+      ],
+      [
+        "Columbus Blue Jackets",
+        16,
+        17,
+        0.485
+      ],
+      [
+        "Pittsburgh Penguins",
+        15,
+        18,
+        0.458
+      ]
+    ],
+    "Centrale": [
+      [
+        "Minnesota Wild",
+        24,
+        7,
+        0.724
+      ],
+      [
+        "Colorado Avalanche",
+        21,
+        9,
+        0.671
+      ],
+      [
+        "Utah Mammoth",
+        20,
+        13,
+        0.592
+      ],
+      [
+        "Nashville Predators",
+        18,
+        10,
+        0.614
+      ],
+      [
+        "Dallas Stars",
+        20,
+        12,
+        0.618
+      ],
+      [
+        "St. Louis Blues",
+        19,
+        14,
+        0.568
+      ],
+      [
+        "Winnipeg Jets",
+        18,
+        14,
+        0.554
+      ],
+      [
+        "Chicago Blackhawks",
+        13,
+        20,
+        0.4
+      ]
+    ],
+    "Pacifique": [
+      [
+        "Edmonton Oilers",
+        26,
+        8,
+        0.737
+      ],
+      [
+        "Vegas Golden Knights",
+        19,
+        8,
+        0.653
+      ],
+      [
+        "San Jose Sharks",
+        18,
+        18,
+        0.5
+      ],
+      [
+        "Anaheim Ducks",
+        17,
+        17,
+        0.5
+      ],
+      [
+        "Seattle Kraken",
+        15,
+        13,
+        0.529
+      ],
+      [
+        "Calgary Flames",
+        14,
+        19,
+        0.432
+      ],
+      [
+        "Los Angeles Kings",
+        14,
+        16,
+        0.47
+      ],
+      [
+        "Vancouver Canucks",
+        7,
+        29,
+        0.211
+      ]
+    ]
   }
 };
 
