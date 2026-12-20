@@ -1,5 +1,4 @@
 import fs from 'node:fs';
-import crypto from 'node:crypto';
 import vm from 'node:vm';
 import { pathToFileURL } from 'node:url';
 
@@ -165,13 +164,6 @@ function dueSections(data, now) {
   return ['rouen', 'mtl']
     .filter(key => isDue(data[key].next.iso, now))
     .map(key => ({ key, match: data[key].next }));
-}
-
-export function branchForDue(due) {
-  const identity = due.map(section => `${section.key}:${section.match.iso}`).sort().join('|');
-  if (!identity) throw new Error('Aucun match dû pour nommer la branche');
-  const hash = crypto.createHash('sha256').update(identity).digest('hex').slice(0, 12);
-  return `auto/update-${hash}`;
 }
 
 async function fetchChecked(url, fetchImpl) {
@@ -471,7 +463,7 @@ export async function runUpdate(html, nowValue, fetchImpl = fetch) {
       pending.push(`${section.key} : ${error.message}`);
     }
   }
-  if (pending.length || !updates.length) return { html, changed: false, updates: [], pending, due };
+  if (!updates.length) return { html, changed: false, updates, pending, due };
   let output = replaceData(html, data);
   output = output.replace(/<p class="stamp">[\s\S]*?<\/p>/, `<p class="stamp">${escapeHtml(formatStamp(now))}</p>`);
   const rouen = updates.find(update => update.section === 'rouen');
@@ -502,29 +494,10 @@ async function main() {
     return;
   }
   fs.writeFileSync(path, result.html);
-  const branch = branchForDue(result.due);
   const title = `Mise à jour automatique — ${result.updates.map(update => update.section === 'mtl' ? 'LNH' : 'Rouen').join(' + ')}`;
-  const bodyLines = [
-    '## Mise à jour automatique',
-    '',
-    `- Contrôle : ${formatStamp(now)}`,
-    '- Déclenchement au moins six heures après le début du match.',
-    ...result.updates.map(update => `- ${update.label}`),
-    '',
-    '## Sources',
-    ...result.updates.flatMap(update => update.sources || []).map(source => `- ${source}`),
-    '',
-    '## Contrôles automatiques',
-    '- Score final et données complètes validés par le script.',
-    '- Syntaxe de la page et tests du workflow validés avant fusion.',
-    '- Publication limitée à la Ligue Magnus et à la saison régulière LNH.'
-  ];
-  const body = bodyLines.join('\n');
-  if (process.env.PR_BODY_FILE) fs.writeFileSync(process.env.PR_BODY_FILE, `${body}\n`);
   writeOutput('changed', 'true');
-  writeOutput('branch', branch);
   writeOutput('title', title);
-  console.log(JSON.stringify({ changed: true, branch, title, pending: result.pending }, null, 2));
+  console.log(JSON.stringify({ changed: true, title, pending: result.pending }, null, 2));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
