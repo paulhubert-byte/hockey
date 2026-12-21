@@ -131,7 +131,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-
       <div class="panel">
         <h2>Derniers matchs</h2>
         <ul class="games" id="rouen-games"></ul>
-        <p class="note">Rouen reste leader après sa 12<sup>e</sup> victoire consécutive (4-3 contre Briançon, vendredi 18 décembre). Prochain match : dimanche 20 décembre à 18h00 contre Cergy-Pontoise, Île Lacroix. Demi-finale de Coupe de France le 5 janvier.</p>
+        <p class="note">Dernier match : Rouen – Cergy-Pontoise 6-2 (20 déc.). Prochain match : 22 décembre 2026, 20h15, Bordeaux – Rouen.</p>
       </div>
       <div class="panel">
         <h2>Classement Ligue Magnus</h2>
@@ -164,7 +164,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-
   </section>
 
   <div class="update">
-    <p class="stamp">Données au 20 décembre 2026, 10h38 · Heure de Paris</p>
+    <p class="stamp">Données au 21 décembre 2026, 6h11 · Heure de Paris</p>
     <a class="btn primary" id="ask-update" href="https://chat.mistral.ai/" target="_blank" rel="noopener">Demander une mise à jour à Vibe</a>
     <p class="note" id="ask-msg" aria-live="polite">Copie la demande et ouvre Vibe.</p>
   </div>
@@ -185,13 +185,13 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-
 const DATA = {
   "rouen": {
     "next": {
-      "comp": "Ligue Magnus · J23",
-      "home": "Rouen",
-      "homeSub": "Dragons",
-      "away": "Cergy-Pontoise",
-      "awaySub": "Jokers",
-      "iso": "2026-12-20T18:00:00+01:00",
-      "place": "Patinoire Nathalie-Péchalat (Île Lacroix), Rouen",
+      "comp": "Ligue Magnus · J24",
+      "home": "Bordeaux",
+      "homeSub": "Boxers",
+      "away": "Rouen",
+      "awaySub": "Dragons",
+      "iso": "2026-12-22T20:15:00+01:00",
+      "place": "Patinoire Mériadeck, Bordeaux",
       "watch": [
         {
           "label": "Regarder sur Magnus.TV",
@@ -201,6 +201,13 @@ const DATA = {
       ]
     },
     "games": [
+      {
+        "d": "20 déc.",
+        "comp": "Magnus",
+        "m": "Rouen – Cergy-Pontoise",
+        "s": "6-2",
+        "r": "w"
+      },
       {
         "d": "18 déc.",
         "comp": "Magnus",
@@ -228,99 +235,92 @@ const DATA = {
         "m": "Grenoble – Rouen",
         "s": "4-5 tab",
         "r": "w"
-      },
-      {
-        "d": "1er déc.",
-        "comp": "Magnus",
-        "m": "Rouen – Marseille",
-        "s": "5-1",
-        "r": "w"
       }
     ],
     "table": [
       [
         "Rouen",
-        24,
-        56,
-        94,
-        47
+        25,
+        59,
+        100,
+        49
       ],
       [
         "Grenoble",
-        22,
-        55,
-        103,
+        23,
+        58,
+        114,
         44
       ],
       [
         "Marseille",
-        23,
-        39,
-        72,
-        69
+        24,
+        42,
+        79,
+        70
       ],
       [
         "Angers",
-        24,
-        38,
-        72,
-        69
+        25,
+        41,
+        79,
+        72
       ],
       [
         "Chamonix",
-        23,
+        24,
         37,
-        73,
-        83
+        76,
+        88
       ],
       [
         "Bordeaux",
-        21,
-        35,
-        76,
-        69
+        22,
+        38,
+        81,
+        72
       ],
       [
         "Nice",
-        22,
+        23,
         34,
-        66,
-        66
+        68,
+        69
       ],
       [
         "Cergy-Pontoise",
-        22,
+        23,
         26,
-        67,
-        78
+        69,
+        84
       ],
       [
         "Amiens",
-        22,
+        23,
         25,
         59,
-        83
+        94
       ],
       [
         "Gap",
-        22,
+        23,
         24,
-        54,
-        77
+        55,
+        84
       ],
       [
         "Briançon",
+        23,
         22,
-        22,
-        44,
-        61
+        47,
+        68
       ],
       [
         "Anglet",
-        21,
-        11,
-        51,
-        85
+        22,
+        14,
+        54,
+        87
       ]
     ]
   },
