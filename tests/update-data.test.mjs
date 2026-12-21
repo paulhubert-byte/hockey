@@ -9,6 +9,7 @@ import {
   isDue,
   formatStamp,
   parseMagnusPost,
+  parseHfResults,
   parseMagnusNext,
   nhlDivisions,
   updateNhlData,
@@ -435,4 +436,93 @@ test('le workflow reteste, pousse sur main sans écraser puis vérifie Pages', (
   assert(!workflow.includes('pull-requests: write'));
   assert(workflow.includes('group: hockey-data-update-${{ github.event_name }}-${{ github.ref }}'));
   assert(workflow.includes("if: github.event_name != 'pull_request'"));
+});
+
+
+const HF_PAGE_RESULTATS = {
+  html: [
+    '<div class="hfg-lm hfg-lm--res"><a class="hfg-lm__voir" href="https://hockeyfactory.fr/app/match/snc-1/" aria-label="Voir le match : Aigles de Nice 2, Hormadi d’Anglet 3"></a>',
+    '<span class="hfg-lm__quand" aria-hidden="true"><b class="hfg-lm__date">20/12</b><small>J23</small></span>',
+    '<span class="hfg-lm__eqs" aria-hidden="true"><span class="hfg-lm__eq is-perdant"><img src="https://hockeyfactory.fr/nice.webp" alt="" width="24" height="24" loading="lazy" decoding="async"><span>Nice</span><b class="hfg-mono">2</b></span>',
+    '<span class="hfg-lm__eq"><img src="https://hockeyfactory.fr/anglet.webp" alt="" width="24" height="24" loading="lazy" decoding="async"><span>Anglet</span><abbr class="hfg-lm__prec" title="après prolongation">a.p.</abbr><b class="hfg-mono">3</b></span></span></div>',
+    '<div class="hfg-lm hfg-lm--res"><a class="hfg-lm__voir" href="https://hockeyfactory.fr/app/match/snc-2/" aria-label="Voir le match : Dragons de Rouen 6, Jokers de Cergy-Pontoise 2"></a>',
+    '<span class="hfg-lm__quand" aria-hidden="true"><b class="hfg-lm__date">20/12</b><small>J23</small></span>',
+    '<span class="hfg-lm__eqs" aria-hidden="true"><span class="hfg-lm__eq"><img src="https://hockeyfactory.fr/rouen.webp" alt="" width="24" height="24" loading="lazy" decoding="async"><span>Rouen</span><b class="hfg-mono">6</b></span>',
+    '<span class="hfg-lm__eq is-perdant"><img src="https://hockeyfactory.fr/cergy.webp" alt="" width="24" height="24" loading="lazy" decoding="async"><span>Cergy</span><b class="hfg-mono">2</b></span></span></div>'
+  ].join('')
+};
+
+function rouenCergyNext() {
+  return {
+    comp: 'Ligue Magnus · J23',
+    home: 'Rouen',
+    homeSub: 'Dragons',
+    away: 'Cergy-Pontoise',
+    awaySub: 'Jokers',
+    iso: '2026-12-20T18:00:00+01:00',
+    place: 'Patinoire Île Lacroix, Rouen',
+    watch: [{ label: 'Regarder sur Magnus.TV', url: 'https://www.magnus.tv', primary: true }]
+  };
+}
+
+test('parseHfResults lit le score, la décision et le lien du repli Hockey Factory', () => {
+  const result = parseHfResults(HF_PAGE_RESULTATS, rouenCergyNext());
+  assert.deepEqual(result.game, { d: '20 déc.', comp: 'Magnus', m: 'Rouen – Cergy-Pontoise', s: '6-2', r: 'w' });
+  assert.equal(result.url, 'https://hockeyfactory.fr/app/match/snc-2/');
+});
+
+test('parseHfResults gère prolongation et tirs au but, et ignore une autre date', () => {
+  const prolongation = parseHfResults(
+    { html: '<div class="hfg-lm hfg-lm--res"><a class="hfg-lm__voir" href="https://hockeyfactory.fr/app/match/snc-3/"></a><span class="hfg-lm__quand"><b class="hfg-lm__date">20/12</b><small>J23</small></span><span class="hfg-lm__eq"><span>Grenoble</span><abbr title="après prolongation">a.p.</abbr><b class="hfg-mono">3</b></span><span class="hfg-lm__eq is-perdant"><span>Rouen</span><b class="hfg-mono">2</b></span></div>' },
+    { ...rouenCergyNext(), home: 'Grenoble', away: 'Rouen' }
+  );
+  assert.deepEqual(prolongation.game, { d: '20 déc.', comp: 'Magnus', m: 'Grenoble – Rouen', s: '3-2 prol.', r: 'l' });
+  const tirsAuBut = parseHfResults(
+    { html: '<div class="hfg-lm hfg-lm--res"><a class="hfg-lm__voir" href="https://hockeyfactory.fr/app/match/snc-4/"></a><span class="hfg-lm__quand"><b class="hfg-lm__date">20/12</b><small>J23</small></span><span class="hfg-lm__eq"><span>Rouen</span><b class="hfg-mono">4</b></span><span class="hfg-lm__eq is-perdant"><span>Grenoble</span><abbr title="après tirs au but">t.a.b.</abbr><b class="hfg-mono">5</b></span></div>' },
+    { ...rouenCergyNext(), away: 'Grenoble' }
+  );
+  assert.deepEqual(tirsAuBut.game, { d: '20 déc.', comp: 'Magnus', m: 'Rouen – Grenoble', s: '4-5 tab', r: 'l' });
+  assert.equal(parseHfResults({ html: HF_PAGE_RESULTATS.html.replace(/20\/12/g, '13/12') }, rouenCergyNext()), null);
+});
+
+test('runUpdate publie Rouen par repli Hockey Factory sans toucher au classement', async () => {
+  const data = baseData();
+  data.mtl.next.iso = '2026-12-25T01:30:00+01:00';
+  data.rouen.next = rouenCergyNext();
+  const tableBefore = structuredClone(data.rouen.table);
+  let appelsCalendrier = 0;
+  const fetchMock = async url => {
+    if (url.includes('planetehockey.com/wp-json')) return jsonResponse([]);
+    if (url.includes('hf/v1/calendrier')) {
+      appelsCalendrier += 1;
+      assert.match(url, /page=1$/);
+      return jsonResponse(HF_PAGE_RESULTATS);
+    }
+    if (url.includes('hockeyfactory.fr/ligue-magnus')) return textResponse(magnusNextHtml());
+    throw new Error('URL inattendue : ' + url);
+  };
+  const result = await runUpdate(htmlForData(data), '2026-12-21T00:00:00Z', fetchMock);
+  assert.equal(result.changed, true);
+  assert.deepEqual(result.updates.map(update => update.section), ['rouen']);
+  assert.equal(appelsCalendrier, 1);
+  const updated = extractData(result.html).data;
+  assert.equal(updated.rouen.games[0].s, '6-2');
+  assert.deepEqual(updated.rouen.table, tableBefore);
+  assert.match(result.html, /Rouen – Cergy-Pontoise 6-2/);
+});
+
+test('runUpdate reste en attente si Planète Hockey et le repli échouent tous les deux', async () => {
+  const data = baseData();
+  data.mtl.next.iso = '2026-12-25T01:30:00+01:00';
+  data.rouen.next = rouenCergyNext();
+  const fetchMock = async url => {
+    if (url.includes('planetehockey.com/wp-json')) return jsonResponse([]);
+    if (url.includes('hf/v1/calendrier')) throw new Error('Hockey Factory indisponible');
+    if (url.includes('hockeyfactory.fr/ligue-magnus')) return textResponse(magnusNextHtml());
+    throw new Error('URL inattendue : ' + url);
+  };
+  const result = await runUpdate(htmlForData(data), '2026-12-21T00:00:00Z', fetchMock);
+  assert.equal(result.changed, false);
+  assert.equal(result.pending.length, 1);
+  assert.match(result.pending[0], /^rouen/);
 });

@@ -302,6 +302,61 @@ function decisionMagnus(value) {
   return ` ${value}`;
 }
 
+function decisionHf(value) {
+  const text = String(value || '');
+  if (/tir|tab/i.test(text)) return ' tab';
+  if (/prolongation|prol/i.test(text)) return ' prol.';
+  return '';
+}
+
+export function parseHfResults(payload, currentNext) {
+  const html = String(payload?.html ?? '');
+  const expectedHome = canonicalMagnusTeam(currentNext.home);
+  const expectedAway = canonicalMagnusTeam(currentNext.away);
+  if (!expectedHome || !expectedAway) throw new Error('Équipes Magnus inconnues : ' + currentNext.home + ' – ' + currentNext.away);
+  const expected = parisParts(currentNext.iso);
+  for (const match of html.matchAll(/<div class="hfg-lm hfg-lm--res">([\s\S]*?)<\/div>/g)) {
+    const block = match[1];
+    const teams = [...block.matchAll(/<span>([^<]+)<\/span>(?:<abbr[^>]*title="([^"]*)"[^>]*>[^<]*<\/abbr>)?<b class="hfg-mono">(\d+)<\/b>/g)];
+    if (teams.length !== 2) continue;
+    const home = canonicalMagnusTeam(teams[0][1]);
+    const away = canonicalMagnusTeam(teams[1][1]);
+    if (home !== expectedHome || away !== expectedAway) continue;
+    const date = block.match(/<b class="hfg-lm__date">(\d+)\/(\d+)<\/b>/);
+    if (!date) throw new Error('Date du match Hockey Factory illisible');
+    if (Number(date[1]) !== Number(expected.day) || Number(date[2]) !== Number(expected.month)) continue;
+    const homeScore = Number(teams[0][3]);
+    const awayScore = Number(teams[1][3]);
+    if (!Number.isInteger(homeScore) || !Number.isInteger(awayScore)) throw new Error('Score Magnus illisible sur Hockey Factory');
+    const decision = decisionHf(teams[0][2] || teams[1][2] || '');
+    const rouenHome = home === 'Rouen';
+    const rouenScore = rouenHome ? homeScore : awayScore;
+    const opponentScore = rouenHome ? awayScore : homeScore;
+    const link = block.match(/href="([^"]+)"/);
+    return {
+      game: {
+        d: formatShortDate(currentNext.iso),
+        comp: currentNext.comp.toLowerCase().includes('coupe') ? 'Coupe de France' : 'Magnus',
+        m: home + ' – ' + away,
+        s: homeScore + '-' + awayScore + decision,
+        r: rouenScore > opponentScore ? 'w' : 'l'
+      },
+      url: link ? decodeHtml(link[1]) : 'https://hockeyfactory.fr/ligue-magnus/'
+    };
+  }
+  return null;
+}
+
+async function fetchHfResult(currentNext, fetchImpl) {
+  for (let page = 1; page <= 4; page++) {
+    const url = 'https://hockeyfactory.fr/wp-json/hf/v1/calendrier?cat=ligue-magnus&type=resultats&page=' + page;
+    const payload = await fetchJson(url, fetchImpl);
+    const parsed = parseHfResults(payload, currentNext);
+    if (parsed) return parsed;
+  }
+  throw new Error('Aucun résultat Magnus validé sur Hockey Factory pour ' + currentNext.home + ' – ' + currentNext.away);
+}
+
 export function parseMagnusPost(content, currentNext) {
   const lines = htmlLines(content);
   const resultLine = lines.find(line => /rouen/i.test(line) && line.includes('–') && /\d+\s*-\s*\d+/.test(line) && !/^\d+\s/.test(line));
@@ -422,10 +477,14 @@ async function updateRouen(data, now, fetchImpl) {
   if (!current.comp.toLowerCase().includes('ligue magnus')) {
     return { updated: false, reason: 'Seule la Ligue Magnus est automatisée pour Rouen', sources: [] };
   }
-  const [result, next] = await Promise.all([
-    fetchMagnusResult(current, now, fetchImpl),
-    fetchMagnusNext(current, now, fetchImpl)
-  ]);
+  const nextPromise = fetchMagnusNext(current, now, fetchImpl);
+  let result;
+  try {
+    result = await fetchMagnusResult(current, now, fetchImpl);
+  } catch {
+    result = await fetchHfResult(current, fetchImpl);
+  }
+  const next = await nextPromise;
   data.rouen.games = [result.game, ...data.rouen.games.filter(game => !(game.d === result.game.d && game.m === result.game.m))].slice(0, 5);
   if (result.table) data.rouen.table = result.table;
   data.rouen.next = next.next;
