@@ -215,10 +215,10 @@ test('extractData et replaceData conservent un bloc DATA valide', () => {
   assert(output.includes('<p class="stamp">Ancienne date</p>'));
 });
 
-test('le délai de six heures est inclusif et précis', () => {
+test('le délai de douze heures est inclusif et précis', () => {
   const start = '2026-12-18T20:00:00+01:00';
-  assert.equal(isDue(start, new Date('2026-12-19T00:59:59Z')), false);
-  assert.equal(isDue(start, new Date('2026-12-19T01:00:00Z')), true);
+  assert.equal(isDue(start, new Date('2026-12-19T06:59:59Z')), false);
+  assert.equal(isDue(start, new Date('2026-12-19T07:00:00Z')), true);
 });
 
 test('formatStamp utilise la date et l’heure de Paris', () => {
@@ -282,7 +282,7 @@ test('updateNhlData attend un score final avant de modifier les données', () =>
   assert.deepEqual(data.mtl.next, before);
 });
 
-test('runUpdate ne fait aucun appel réseau avant le délai de six heures', async () => {
+test('runUpdate ne fait aucun appel réseau avant le délai de douze heures', async () => {
   const data = baseData();
   data.rouen.next.iso = '2026-12-25T18:00:00+01:00';
   data.mtl.next.iso = '2026-12-25T01:30:00+01:00';
@@ -303,10 +303,10 @@ test('runUpdate produit une page LNH complète après échéance', async () => {
     if (url.includes('standings/now')) return jsonResponse({ standings: standingsFixture() });
     throw new Error(`URL inattendue : ${url}`);
   };
-  const result = await runUpdate(htmlForData(data), '2026-12-19T06:30:00Z', fetchMock);
+  const result = await runUpdate(htmlForData(data), '2026-12-19T12:30:00Z', fetchMock);
   assert.equal(result.changed, true);
   assert.equal(result.updates.length, 1);
-  assert(result.html.includes('Données au 19 décembre 2026, 7h30 · Heure de Paris'));
+  assert(result.html.includes('Données au 19 décembre 2026, 13h30 · Heure de Paris'));
   assert(result.html.includes('Montréal Canadiens'));
   assert.equal(extractData(result.html).data.mtl.next.home, 'Wild');
 });
@@ -325,7 +325,7 @@ test('runUpdate produit une page Rouen complète après échéance', async () =>
     if (url.includes('hockeyfactory.fr/ligue-magnus')) return textResponse(magnusNextHtml());
     throw new Error(`URL inattendue : ${url}`);
   };
-  const result = await runUpdate(htmlForData(data), '2026-12-19T01:00:00Z', fetchMock);
+  const result = await runUpdate(htmlForData(data), '2026-12-19T07:00:00Z', fetchMock);
   assert.equal(result.changed, true);
   assert.equal(result.updates.length, 1);
   const updated = extractData(result.html).data;
@@ -351,7 +351,7 @@ test('runUpdate ignore les coupes sans appel réseau', async () => {
   data.rouen.next.comp = 'Coupe de France';
   data.mtl.next.iso = '2026-12-25T01:30:00+01:00';
   let calls = 0;
-  const result = await runUpdate(htmlForData(data), '2026-12-19T01:00:00Z', async () => {
+  const result = await runUpdate(htmlForData(data), '2026-12-19T07:00:00Z', async () => {
     calls += 1;
     throw new Error('Appel inattendu');
   });
@@ -371,7 +371,7 @@ test('runUpdate publie Montréal même si Rouen est en attente', async () => {
     if (url.includes('hockeyfactory.fr/ligue-magnus')) return textResponse(magnusNextHtml());
     throw new Error(`URL inattendue : ${url}`);
   };
-  const result = await runUpdate(htmlForData(data), '2026-12-19T07:00:00Z', fetchMock);
+  const result = await runUpdate(htmlForData(data), '2026-12-19T12:30:00Z', fetchMock);
   assert.equal(result.changed, true);
   assert.deepEqual(result.updates.map(update => update.section), ['mtl']);
   assert.equal(result.pending.length, 1);
@@ -396,7 +396,7 @@ test('runUpdate publie Rouen même si Montréal est en attente', async () => {
     if (url.includes('hockeyfactory.fr/ligue-magnus')) return textResponse(magnusNextHtml());
     throw new Error(`URL inattendue : ${url}`);
   };
-  const result = await runUpdate(htmlForData(data), '2026-12-19T07:00:00Z', fetchMock);
+  const result = await runUpdate(htmlForData(data), '2026-12-19T12:30:00Z', fetchMock);
   assert.equal(result.changed, true);
   assert.deepEqual(result.updates.map(update => update.section), ['rouen']);
   assert.equal(result.pending.length, 1);
@@ -502,7 +502,7 @@ test('runUpdate publie Rouen par repli Hockey Factory sans toucher au classement
     if (url.includes('hockeyfactory.fr/ligue-magnus')) return textResponse(magnusNextHtml());
     throw new Error('URL inattendue : ' + url);
   };
-  const result = await runUpdate(htmlForData(data), '2026-12-21T00:00:00Z', fetchMock);
+  const result = await runUpdate(htmlForData(data), '2026-12-21T05:00:00Z', fetchMock);
   assert.equal(result.changed, true);
   assert.deepEqual(result.updates.map(update => update.section), ['rouen']);
   assert.equal(appelsCalendrier, 1);
@@ -522,7 +522,7 @@ test('runUpdate reste en attente si Planète Hockey et le repli échouent tous l
     if (url.includes('hockeyfactory.fr/ligue-magnus')) return textResponse(magnusNextHtml());
     throw new Error('URL inattendue : ' + url);
   };
-  const result = await runUpdate(htmlForData(data), '2026-12-21T00:00:00Z', fetchMock);
+  const result = await runUpdate(htmlForData(data), '2026-12-21T05:00:00Z', fetchMock);
   assert.equal(result.changed, false);
   assert.equal(result.pending.length, 1);
   assert.match(result.pending[0], /^rouen/);

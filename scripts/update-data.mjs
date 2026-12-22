@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { pathToFileURL } from 'node:url';
 
-const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
+const UPDATE_DELAY_MS = 12 * 60 * 60 * 1000;
 const MONTHS_SHORT = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 const MONTHS_LONG = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const DIVISION_NAMES = { Atlantic: 'Atlantique', Metropolitan: 'Métropolitaine', Central: 'Centrale', Pacific: 'Pacifique' };
@@ -157,7 +157,7 @@ export function replaceData(html, data) {
 export function isDue(value, now) {
   const start = Date.parse(value);
   if (!Number.isFinite(start)) throw new Error(`Date de match invalide : ${value}`);
-  return now.getTime() >= start + SIX_HOURS_MS;
+  return now.getTime() >= start + UPDATE_DELAY_MS;
 }
 
 function dueSections(data, now) {
