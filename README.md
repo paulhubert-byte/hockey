@@ -3,7 +3,7 @@ Suivi hockey Rouen / canadiens
 
 ## Mise à jour automatique
 
-Le workflow `.github/workflows/update-data.yml` contrôle les matchs toutes les 5 minutes. Six heures après le début de chaque match de Rouen ou de Montréal, `scripts/update-data.mjs` récupère le résultat et met à jour la section correspondante de `index.html`.
+Le workflow `.github/workflows/update-data.yml` contrôle les matchs toutes les 5 minutes. Douze heures après le début de chaque match de Rouen ou de Montréal, `scripts/update-data.mjs` récupère le résultat et met à jour la section correspondante de `index.html`.
 
 Les deux sections sont indépendantes : si une source est en échec, l’autre peut tout de même être publiée. La section en échec conserve son prochain match et est réessayée au contrôle suivant.
 
