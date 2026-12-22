@@ -428,6 +428,7 @@ test('le workflow reteste, pousse sur main sans écraser puis vérifie Pages', (
   assert(pages > push, 'Vérification Pages absente ou antérieure au push');
   assert(workflow.includes("cron: '*/5 * * * *'"));
   assert(workflow.includes('if [ "$remote_sha" != "$base_sha" ]'));
+  assert(workflow.includes('nouvelle tentative au prochain contrôle."\n            exit 0'));
   assert(workflow.includes('pages: write'));
   assert(workflow.includes('repos/$GH_REPO/pages/builds/latest'));
   assert(workflow.includes('--method POST "repos/$GH_REPO/pages/builds"'));
@@ -507,7 +508,7 @@ test('runUpdate publie Rouen par repli Hockey Factory sans toucher au classement
   assert.equal(appelsCalendrier, 1);
   const updated = extractData(result.html).data;
   assert.equal(updated.rouen.games[0].s, '6-2');
-  assert.deepEqual(updated.rouen.table, tableBefore);
+  assert.deepEqual(JSON.parse(JSON.stringify(updated.rouen.table)), tableBefore);
   assert.match(result.html, /Rouen – Cergy-Pontoise 6-2/);
 });
 
