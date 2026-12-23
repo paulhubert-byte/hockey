@@ -131,7 +131,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-
       <div class="panel">
         <h2>Derniers matchs</h2>
         <ul class="games" id="rouen-games"></ul>
-        <p class="note">Dernier match : Rouen – Cergy-Pontoise 6-2 (20 déc.). Prochain match : 22 décembre 2026, 20h15, Bordeaux – Rouen.</p>
+        <p class="note">Dernier match : Bordeaux – Rouen 4-5 (22 déc.). Prochain match : 28 décembre 2026, 20h00, Rouen – Gap.</p>
       </div>
       <div class="panel">
         <h2>Classement Ligue Magnus</h2>
@@ -164,7 +164,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-
   </section>
 
   <div class="update">
-    <p class="stamp">Données au 21 décembre 2026, 6h11 · Heure de Paris</p>
+    <p class="stamp">Données au 23 décembre 2026, 15h24 · Heure de Paris</p>
     <a class="btn primary" id="ask-update" href="https://chat.mistral.ai/" target="_blank" rel="noopener">Demander une mise à jour à Vibe</a>
     <p class="note" id="ask-msg" aria-live="polite">Copie la demande et ouvre Vibe.</p>
   </div>
@@ -185,13 +185,13 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-
 const DATA = {
   "rouen": {
     "next": {
-      "comp": "Ligue Magnus · J24",
-      "home": "Bordeaux",
-      "homeSub": "Boxers",
-      "away": "Rouen",
-      "awaySub": "Dragons",
-      "iso": "2026-12-22T20:15:00+01:00",
-      "place": "Patinoire Mériadeck, Bordeaux",
+      "comp": "Ligue Magnus",
+      "home": "Rouen",
+      "homeSub": "Dragons",
+      "away": "Gap",
+      "awaySub": "Rapaces",
+      "iso": "2026-12-28T20:00:00+01:00",
+      "place": "Patinoire Île Lacroix, Rouen",
       "watch": [
         {
           "label": "Regarder sur Magnus.TV",
@@ -201,6 +201,13 @@ const DATA = {
       ]
     },
     "games": [
+      {
+        "d": "22 déc.",
+        "comp": "Magnus",
+        "m": "Bordeaux – Rouen",
+        "s": "4-5",
+        "r": "w"
+      },
       {
         "d": "20 déc.",
         "comp": "Magnus",
@@ -228,111 +235,104 @@ const DATA = {
         "m": "Anglet – Rouen",
         "s": "1-4",
         "r": "w"
-      },
-      {
-        "d": "4 déc.",
-        "comp": "Magnus",
-        "m": "Grenoble – Rouen",
-        "s": "4-5 tab",
-        "r": "w"
       }
     ],
     "table": [
       [
         "Rouen",
-        25,
-        59,
-        100,
-        49
+        26,
+        62,
+        105,
+        53
       ],
       [
         "Grenoble",
-        23,
-        58,
-        114,
-        44
-      ],
-      [
-        "Marseille",
         24,
-        42,
-        79,
-        70
+        61,
+        118,
+        45
       ],
       [
         "Angers",
+        26,
+        44,
+        83,
+        73
+      ],
+      [
+        "Marseille",
         25,
-        41,
-        79,
-        72
+        42,
+        80,
+        74
       ],
       [
         "Chamonix",
-        24,
-        37,
-        76,
-        88
+        25,
+        40,
+        80,
+        91
       ],
       [
         "Bordeaux",
-        22,
+        23,
         38,
-        81,
-        72
+        85,
+        77
       ],
       [
         "Nice",
-        23,
+        24,
         34,
-        68,
-        69
+        69,
+        72
       ],
       [
         "Cergy-Pontoise",
-        23,
-        26,
-        69,
-        84
+        24,
+        28,
+        73,
+        87
       ],
       [
         "Amiens",
-        23,
+        24,
         25,
-        59,
-        94
+        60,
+        98
       ],
       [
         "Gap",
-        23,
         24,
-        55,
-        84
+        25,
+        58,
+        88
       ],
       [
         "Briançon",
-        23,
-        22,
-        47,
-        68
+        24,
+        25,
+        50,
+        69
       ],
       [
         "Anglet",
-        22,
+        23,
         14,
-        54,
-        87
+        57,
+        91
       ]
     ]
   },
   "mtl": {
     "next": {
       "comp": "LNH",
-      "home": "Blue Jackets",
-      "homeSub": "Columbus",
-      "away": "Montréal",
-      "awaySub": "Canadiens",
-      "iso": "2026-12-23T00:00:00Z",
-      "place": "Nationwide Arena",
+      "home": "Canadiens",
+      "homeSub": "Montréal",
+      "away": "Toronto",
+      "awaySub": "Maple Leafs",
+      "iso": "2026-12-27T00:00:00Z",
+      "place": "Centre Bell",
       "watch": [
         {
           "label": "Regarder sur DAZN",
@@ -342,6 +342,12 @@ const DATA = {
       ]
     },
     "games": [
+      {
+        "d": "22 déc.",
+        "m": "Blue Jackets – Canadiens",
+        "s": "4-3 prol.",
+        "r": "l"
+      },
       {
         "d": "19 déc.",
         "m": "Wild – Canadiens",
@@ -365,19 +371,9 @@ const DATA = {
         "m": "Blue Jackets – Canadiens",
         "s": "2-5",
         "r": "w"
-      },
-      {
-        "d": "10 déc.",
-        "m": "Canadiens – Ducks",
-        "s": "3-4 prol.",
-        "r": "l"
       }
     ],
     "upcoming": [
-      [
-        "27 déc. 1h00",
-        "Canadiens – Maple Leafs"
-      ],
       [
         "28 déc. 1h00",
         "Canadiens – Stars"
@@ -389,6 +385,10 @@ const DATA = {
       [
         "31 déc. 20h00",
         "Lightning – Canadiens"
+      ],
+      [
+        "2 janv. 19h00",
+        "Panthers – Canadiens"
       ]
     ]
   },
@@ -396,201 +396,201 @@ const DATA = {
     "Atlantique": [
       [
         "Ottawa Sénateurs",
-        22,
+        23,
         10,
-        0.662
+        0.671
       ],
       [
         "Floride Panthers",
         21,
-        10,
-        0.653
+        11,
+        0.635
       ],
       [
         "Tampa Bay Lightning",
         20,
-        11,
-        0.629
+        12,
+        0.608
       ],
       [
         "Montréal Canadiens",
         18,
         12,
+        0.579
+      ],
+      [
+        "Buffalo Sabres",
+        19,
+        13,
         0.581
       ],
       [
         "Boston Bruins",
         19,
-        15,
-        0.557
+        17,
+        0.527
       ],
       [
-        "Buffalo Sabres",
-        17,
-        13,
-        0.557
+        "Détroit Red Wings",
+        14,
+        18,
+        0.446
       ],
       [
         "Toronto Maple Leafs",
         12,
-        19,
-        0.405
-      ],
-      [
-        "Détroit Red Wings",
-        12,
-        18,
-        0.414
+        21,
+        0.385
       ]
     ],
     "Métropolitaine": [
       [
         "Caroline Hurricanes",
         27,
-        5,
-        0.814
+        6,
+        0.792
       ],
       [
         "New Jersey Devils",
         27,
-        9,
-        0.75
+        11,
+        0.711
       ],
       [
         "New York Islanders",
-        16,
+        18,
         12,
-        0.557
+        0.581
       ],
       [
         "New York Rangers",
-        18,
+        19,
         16,
-        0.528
+        0.539
       ],
       [
         "Washington Capitals",
-        18,
+        19,
         15,
-        0.545
-      ],
-      [
-        "Philadelphie Flyers",
-        14,
-        17,
-        0.459
+        0.559
       ],
       [
         "Columbus Blue Jackets",
-        16,
+        18,
         17,
-        0.485
+        0.514
+      ],
+      [
+        "Philadelphie Flyers",
+        15,
+        17,
+        0.474
       ],
       [
         "Pittsburgh Penguins",
         15,
-        18,
-        0.458
+        19,
+        0.446
       ]
     ],
     "Centrale": [
       [
         "Minnesota Wild",
         24,
-        7,
-        0.724
+        8,
+        0.705
       ],
       [
         "Colorado Avalanche",
-        21,
+        22,
         9,
-        0.671
+        0.681
+      ],
+      [
+        "Dallas Stars",
+        22,
+        12,
+        0.639
+      ],
+      [
+        "Nashville Predators",
+        19,
+        10,
+        0.622
+      ],
+      [
+        "St. Louis Blues",
+        21,
+        14,
+        0.59
       ],
       [
         "Utah Mammoth",
         20,
-        13,
-        0.592
-      ],
-      [
-        "Nashville Predators",
-        18,
-        10,
-        0.614
-      ],
-      [
-        "Dallas Stars",
-        20,
-        12,
-        0.618
-      ],
-      [
-        "St. Louis Blues",
-        19,
         14,
-        0.568
+        0.577
       ],
       [
         "Winnipeg Jets",
-        18,
-        14,
-        0.554
+        19,
+        15,
+        0.551
       ],
       [
         "Chicago Blackhawks",
         13,
-        20,
-        0.4
+        21,
+        0.389
       ]
     ],
     "Pacifique": [
       [
         "Edmonton Oilers",
-        26,
+        27,
         8,
-        0.737
+        0.744
       ],
       [
         "Vegas Golden Knights",
-        19,
-        8,
-        0.653
+        20,
+        9,
+        0.645
       ],
       [
         "San Jose Sharks",
+        19,
         18,
-        18,
-        0.5
+        0.512
       ],
       [
         "Anaheim Ducks",
-        17,
-        17,
+        18,
+        18,
         0.5
       ],
       [
         "Seattle Kraken",
         15,
-        13,
-        0.529
+        14,
+        0.514
+      ],
+      [
+        "Los Angeles Kings",
+        15,
+        17,
+        0.471
       ],
       [
         "Calgary Flames",
         14,
-        19,
-        0.432
-      ],
-      [
-        "Los Angeles Kings",
-        14,
-        16,
-        0.47
+        20,
+        0.421
       ],
       [
         "Vancouver Canucks",
-        7,
+        8,
         29,
-        0.211
+        0.231
       ]
     ]
   }
