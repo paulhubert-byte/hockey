@@ -164,7 +164,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-
   </section>
 
   <div class="update">
-    <p class="stamp">Données au 23 décembre 2026, 15h24 · Heure de Paris</p>
+    <p class="stamp">Données au 27 décembre 2026, 13h36 · Heure de Paris</p>
     <a class="btn primary" id="ask-update" href="https://chat.mistral.ai/" target="_blank" rel="noopener">Demander une mise à jour à Vibe</a>
     <p class="note" id="ask-msg" aria-live="polite">Copie la demande et ouvre Vibe.</p>
   </div>
@@ -329,9 +329,9 @@ const DATA = {
       "comp": "LNH",
       "home": "Canadiens",
       "homeSub": "Montréal",
-      "away": "Toronto",
-      "awaySub": "Maple Leafs",
-      "iso": "2026-12-27T00:00:00Z",
+      "away": "Dallas",
+      "awaySub": "Stars",
+      "iso": "2026-12-28T00:00:00Z",
       "place": "Centre Bell",
       "watch": [
         {
@@ -342,6 +342,12 @@ const DATA = {
       ]
     },
     "games": [
+      {
+        "d": "26 déc.",
+        "m": "Canadiens – Maple Leafs",
+        "s": "3-2 prol.",
+        "r": "w"
+      },
       {
         "d": "22 déc.",
         "m": "Blue Jackets – Canadiens",
@@ -365,19 +371,9 @@ const DATA = {
         "m": "Canadiens – Oilers",
         "s": "4-1",
         "r": "w"
-      },
-      {
-        "d": "12 déc.",
-        "m": "Blue Jackets – Canadiens",
-        "s": "2-5",
-        "r": "w"
       }
     ],
     "upcoming": [
-      [
-        "28 déc. 1h00",
-        "Canadiens – Stars"
-      ],
       [
         "30 déc. 1h00",
         "Canadiens – Blue Jackets"
@@ -389,6 +385,10 @@ const DATA = {
       [
         "2 janv. 19h00",
         "Panthers – Canadiens"
+      ],
+      [
+        "5 janv. 1h30",
+        "Canadiens – Blackhawks"
       ]
     ]
   },
@@ -402,65 +402,65 @@ const DATA = {
       ],
       [
         "Floride Panthers",
-        21,
+        22,
         11,
-        0.635
+        0.645
+      ],
+      [
+        "Montréal Canadiens",
+        19,
+        12,
+        0.59
       ],
       [
         "Tampa Bay Lightning",
         20,
-        12,
-        0.608
-      ],
-      [
-        "Montréal Canadiens",
-        18,
-        12,
-        0.579
+        13,
+        0.592
       ],
       [
         "Buffalo Sabres",
-        19,
+        20,
         13,
-        0.581
+        0.592
       ],
       [
         "Boston Bruins",
-        19,
+        20,
         17,
-        0.527
+        0.539
       ],
       [
         "Détroit Red Wings",
         14,
-        18,
-        0.446
+        19,
+        0.434
       ],
       [
         "Toronto Maple Leafs",
         12,
         21,
-        0.385
+        0.388
       ]
     ],
     "Métropolitaine": [
       [
         "Caroline Hurricanes",
-        27,
+        28,
         6,
-        0.792
+        0.797
       ],
       [
         "New Jersey Devils",
         27,
-        11,
-        0.711
+        12,
+        0.692
       ],
       [
         "New York Islanders",
         18,
-        12,
-        0.581
+        13,
+        0.566
       ],
       [
         "New York Rangers",
@@ -470,15 +470,15 @@ const DATA = {
       ],
       [
         "Washington Capitals",
-        19,
+        20,
         15,
-        0.559
+        0.571
       ],
       [
         "Columbus Blue Jackets",
         18,
-        17,
-        0.514
+        18,
+        0.5
       ],
       [
         "Philadelphie Flyers",
@@ -489,16 +489,16 @@ const DATA = {
       [
         "Pittsburgh Penguins",
         15,
-        19,
-        0.446
+        20,
+        0.434
       ]
     ],
     "Centrale": [
       [
         "Minnesota Wild",
         24,
-        8,
-        0.705
+        9,
+        0.688
       ],
       [
         "Colorado Avalanche",
@@ -507,16 +507,16 @@ const DATA = {
         0.681
       ],
       [
+        "Nashville Predators",
+        20,
+        10,
+        0.632
+      ],
+      [
         "Dallas Stars",
         22,
         12,
         0.639
-      ],
-      [
-        "Nashville Predators",
-        19,
-        10,
-        0.622
       ],
       [
         "St. Louis Blues",
@@ -525,16 +525,16 @@ const DATA = {
         0.59
       ],
       [
-        "Utah Mammoth",
+        "Winnipeg Jets",
         20,
-        14,
-        0.577
+        15,
+        0.563
       ],
       [
-        "Winnipeg Jets",
-        19,
+        "Utah Mammoth",
+        20,
         15,
-        0.551
+        0.563
       ],
       [
         "Chicago Blackhawks",
@@ -554,13 +554,13 @@ const DATA = {
         "Vegas Golden Knights",
         20,
         9,
-        0.645
+        0.641
       ],
       [
         "San Jose Sharks",
-        19,
+        20,
         18,
-        0.512
+        0.524
       ],
       [
         "Anaheim Ducks",
@@ -576,21 +576,21 @@ const DATA = {
       ],
       [
         "Los Angeles Kings",
-        15,
+        16,
         17,
-        0.471
+        0.486
       ],
       [
         "Calgary Flames",
-        14,
+        15,
         20,
-        0.421
+        0.436
       ],
       [
         "Vancouver Canucks",
         8,
-        29,
-        0.231
+        30,
+        0.225
       ]
     ]
   }
