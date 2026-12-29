@@ -131,7 +131,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-
       <div class="panel">
         <h2>Derniers matchs</h2>
         <ul class="games" id="rouen-games"></ul>
-        <p class="note">Dernier match : Bordeaux – Rouen 4-5 (22 déc.). Prochain match : 28 décembre 2026, 20h00, Rouen – Gap.</p>
+        <p class="note">Dernier match : Rouen – Gap 5-1 (28 déc.). Prochain match : 30 décembre 2026, 20h30, Anglet – Rouen.</p>
       </div>
       <div class="panel">
         <h2>Classement Ligue Magnus</h2>
@@ -163,7 +163,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-
   </section>
 
   <div class="update">
-    <p class="stamp">Données au 28 décembre 2026, 19h22 · Heure de Paris</p>
+    <p class="stamp">Données au 29 décembre 2026, 12h24 · Heure de Paris</p>
     <a class="btn primary" id="ask-update" href="https://chat.mistral.ai/" target="_blank" rel="noopener">Demander une mise à jour à Vibe</a>
     <p class="note" id="ask-msg" aria-live="polite">Copie la demande et ouvre Vibe.</p>
   </div>
@@ -185,12 +185,12 @@ const DATA = {
   "rouen": {
     "next": {
       "comp": "Ligue Magnus",
-      "home": "Rouen",
-      "homeSub": "Dragons",
-      "away": "Gap",
-      "awaySub": "Rapaces",
-      "iso": "2026-12-28T20:00:00+01:00",
-      "place": "Patinoire Île Lacroix, Rouen",
+      "home": "Anglet",
+      "homeSub": "Hormadi",
+      "away": "Rouen",
+      "awaySub": "Dragons",
+      "iso": "2026-12-30T20:30:00+01:00",
+      "place": "Patinoire de la Barre, Anglet",
       "watch": [
         {
           "label": "Regarder sur Magnus.TV",
@@ -200,6 +200,13 @@ const DATA = {
       ]
     },
     "games": [
+      {
+        "d": "28 déc.",
+        "comp": "Magnus",
+        "m": "Rouen – Gap",
+        "s": "5-1",
+        "r": "w"
+      },
       {
         "d": "22 déc.",
         "comp": "Magnus",
@@ -226,13 +233,6 @@ const DATA = {
         "comp": "Coupe de France",
         "m": "Français Volants – Rouen",
         "s": "0-7",
-        "r": "w"
-      },
-      {
-        "d": "6 déc.",
-        "comp": "Magnus",
-        "m": "Anglet – Rouen",
-        "s": "1-4",
         "r": "w"
       }
     ],
