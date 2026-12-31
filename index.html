@@ -131,7 +131,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-
       <div class="panel">
         <h2>Derniers matchs</h2>
         <ul class="games" id="rouen-games"></ul>
-        <p class="note">Dernier match : Rouen – Gap 5-1 (28 déc.). Prochain match : 30 décembre 2026, 20h30, Anglet – Rouen.</p>
+        <p class="note">Dernier match : Anglet – Rouen 4-5 prol. (30 déc.). Prochain match : 3 janvier 2027, 18h00, Rouen – Grenoble.</p>
       </div>
       <div class="panel">
         <h2>Classement Ligue Magnus</h2>
@@ -163,7 +163,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-
   </section>
 
   <div class="update">
-    <p class="stamp">Données au 30 décembre 2026, 16h09 · Heure de Paris</p>
+    <p class="stamp">Données au 31 décembre 2026, 10h01 · Heure de Paris</p>
     <a class="btn primary" id="ask-update" href="https://chat.mistral.ai/" target="_blank" rel="noopener">Demander une mise à jour à Vibe</a>
     <p class="note" id="ask-msg" aria-live="polite">Copie la demande et ouvre Vibe.</p>
   </div>
@@ -185,12 +185,12 @@ const DATA = {
   "rouen": {
     "next": {
       "comp": "Ligue Magnus",
-      "home": "Anglet",
-      "homeSub": "Hormadi",
-      "away": "Rouen",
-      "awaySub": "Dragons",
-      "iso": "2026-12-30T20:30:00+01:00",
-      "place": "Patinoire de la Barre, Anglet",
+      "home": "Rouen",
+      "homeSub": "Dragons",
+      "away": "Grenoble",
+      "awaySub": "Brûleurs de Loups",
+      "iso": "2027-01-03T18:00:00+01:00",
+      "place": "Patinoire Île Lacroix, Rouen",
       "watch": [
         {
           "label": "Regarder sur Magnus.TV",
@@ -200,6 +200,13 @@ const DATA = {
       ]
     },
     "games": [
+      {
+        "d": "30 déc.",
+        "comp": "Magnus",
+        "m": "Anglet – Rouen",
+        "s": "4-5 prol.",
+        "r": "w"
+      },
       {
         "d": "28 déc.",
         "comp": "Magnus",
@@ -226,13 +233,6 @@ const DATA = {
         "comp": "Magnus",
         "m": "Rouen – Briançon",
         "s": "4-3",
-        "r": "w"
-      },
-      {
-        "d": "15 déc.",
-        "comp": "Coupe de France",
-        "m": "Français Volants – Rouen",
-        "s": "0-7",
         "r": "w"
       }
     ],
